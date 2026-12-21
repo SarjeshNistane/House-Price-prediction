@@ -88,21 +88,32 @@ export function App() {
     }
     let cancelled = false;
     async function loadInitial() {
-      try {
-        const [h, m, meta, perf] = await Promise.all([
-          estateApi.health(),
-          estateApi.marketSummary(),
-          estateApi.metadata(),
-          estateApi.performance(),
-        ]);
-        if (cancelled) return;
-        setHealth(h);
-        setMarket(m);
-        setMetadata(meta);
-        setPerformance(perf);
-        setApiOffline(false);
-      } catch {
-        if (!cancelled) setApiOffline(true);
+      // Load each service independently so a single endpoint failure never locks the app
+      const [hRes, mRes, metaRes, perfRes] = await Promise.allSettled([
+        estateApi.health(),
+        estateApi.marketSummary(),
+        estateApi.metadata(),
+        estateApi.performance(),
+      ]);
+      if (cancelled) return;
+
+      if (hRes.status === "fulfilled") {
+        setHealth(hRes.value);
+        // Distinguish unreachable server from reachable server with unready model
+        setApiOffline(!hRes.value.full_prediction_service_ready);
+      } else {
+        setHealth(null);
+        setApiOffline(true);
+      }
+
+      if (mRes.status === "fulfilled") {
+        setMarket(mRes.value);
+      }
+      if (metaRes.status === "fulfilled") {
+        setMetadata(metaRes.value);
+      }
+      if (perfRes.status === "fulfilled") {
+        setPerformance(perfRes.value);
       }
     }
     loadInitial();

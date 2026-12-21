@@ -1,4 +1,4 @@
-/** Typed FastAPI client for EstateIQ. Never falls back to /api in production builds. */
+/** Resilient typed FastAPI client with AbortController timeouts & structured error bodies. */
 
 import type {
   BatchPredictionResponse,
@@ -12,71 +12,134 @@ import type {
   PropertyInput,
 } from "../types/api";
 import { resolveApiConfig, UNCONFIGURED_API_MESSAGE } from "./apiConfig";
+import { ApiError, extractSafeErrorMessage } from "./apiError";
+
+export { ApiError } from "./apiError";
 
 export const API_CONFIG = resolveApiConfig({
   isDev: import.meta.env.DEV,
   rawBaseUrl: import.meta.env.VITE_API_BASE_URL as string | undefined,
 });
 
-export class ApiError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-    this.name = "ApiError";
+const DEFAULT_TIMEOUT_MS = 15_000;
+const HEAVY_TIMEOUT_MS = 25_000;
+
+async function fetchWithTimeout(
+  path: string,
+  init: RequestInit | undefined,
+  timeoutMs: number
+): Promise<{ res: Response; body: unknown; endpoint: string }> {
+  if (!API_CONFIG.isConfigured || !API_CONFIG.baseUrl) {
+    throw new ApiError({
+      status: 0,
+      endpoint: path,
+      category: "NOT_CONFIGURED",
+      message: API_CONFIG.errorMessage ?? UNCONFIGURED_API_MESSAGE,
+    });
   }
+
+  const endpoint = path.startsWith("/") ? path : `/${path}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_CONFIG.baseUrl}${endpoint}`, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+    });
+  } catch (err) {
+    const isAbort = err instanceof DOMException && err.name === "AbortError";
+    throw new ApiError({
+      status: 0,
+      endpoint,
+      category: isAbort ? "TIMEOUT" : "NETWORK_ERROR",
+      message: isAbort
+        ? `Request to ${endpoint} timed out after ${Math.round(timeoutMs / 1000)}s.`
+        : "Unable to reach the EstateIQ backend service.",
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    body = null;
+  }
+
+  return { res, body, endpoint };
 }
 
-async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  if (!API_CONFIG.isConfigured || !API_CONFIG.baseUrl) {
-    throw new ApiError(0, API_CONFIG.errorMessage ?? UNCONFIGURED_API_MESSAGE);
-  }
-
-  const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  const res = await fetch(`${API_CONFIG.baseUrl}${cleanPath}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-  });
-
+async function requestJson<T>(
+  path: string,
+  init?: RequestInit,
+  timeoutMs: number = DEFAULT_TIMEOUT_MS
+): Promise<T> {
+  const { res, body, endpoint } = await fetchWithTimeout(path, init, timeoutMs);
   if (!res.ok) {
-    let msg = `Request failed (${res.status})`;
-    try {
-      const body = (await res.json()) as {
-        message?: string;
-        detail?: string | Array<{ msg?: string }>;
-      };
-      if (typeof body.message === "string") msg = body.message;
-      else if (typeof body.detail === "string") msg = body.detail;
-      else if (Array.isArray(body.detail) && body.detail[0]?.msg) msg = body.detail[0].msg;
-    } catch {
-      // ignore non-JSON error bodies
-    }
-    throw new ApiError(res.status, msg);
+    throw new ApiError({
+      status: res.status,
+      endpoint,
+      message: extractSafeErrorMessage(body, res.status),
+      body,
+    });
   }
-  return (await res.json()) as T;
+  return body as T;
 }
 
 export const estateApi = {
-  health: () => requestJson<HealthResponse>("/health"),
+  /** Preserves structured HealthResponse JSON even on HTTP 503 (model not ready). */
+  health: async (): Promise<HealthResponse> => {
+    const { res, body, endpoint } = await fetchWithTimeout("/health", undefined, DEFAULT_TIMEOUT_MS);
+    if (
+      (res.ok || res.status === 503) &&
+      body &&
+      typeof body === "object" &&
+      "model_ready" in (body as Record<string, unknown>)
+    ) {
+      return body as HealthResponse;
+    }
+    throw new ApiError({
+      status: res.status,
+      endpoint,
+      message: extractSafeErrorMessage(body, res.status),
+      body,
+    });
+  },
   metadata: () => requestJson<MetadataResponse>("/metadata"),
   marketSummary: () => requestJson<MarketSummaryResponse>("/market/summary"),
   performance: () => requestJson<PerformanceResponse>("/models/performance"),
   predict: (property: PropertyInput, intervalLevel: IntervalLevel) =>
-    requestJson<PredictionResponse>("/predict", {
-      method: "POST",
-      body: JSON.stringify({ property, interval_level: intervalLevel }),
-    }),
+    requestJson<PredictionResponse>(
+      "/predict",
+      {
+        method: "POST",
+        body: JSON.stringify({ property, interval_level: intervalLevel }),
+      },
+      HEAVY_TIMEOUT_MS
+    ),
   explain: (property: PropertyInput) =>
-    requestJson<ExplanationResponse>("/explain", {
-      method: "POST",
-      body: JSON.stringify(property),
-    }),
+    requestJson<ExplanationResponse>(
+      "/explain",
+      {
+        method: "POST",
+        body: JSON.stringify(property),
+      },
+      HEAVY_TIMEOUT_MS
+    ),
   predictBatch: (properties: Record<string, unknown>[], intervalLevel: IntervalLevel) =>
-    requestJson<BatchPredictionResponse>("/predict/batch", {
-      method: "POST",
-      body: JSON.stringify({ properties, interval_level: intervalLevel }),
-    }),
+    requestJson<BatchPredictionResponse>(
+      "/predict/batch",
+      {
+        method: "POST",
+        body: JSON.stringify({ properties, interval_level: intervalLevel }),
+      },
+      HEAVY_TIMEOUT_MS
+    ),
 };
