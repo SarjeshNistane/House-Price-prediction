@@ -5,6 +5,8 @@ import type { HealthResponse } from "../../types/api";
 interface TopNavProps {
   health: HealthResponse | null;
   apiOffline: boolean;
+  healthRetrying?: boolean;
+  onRetryHealth?: () => void;
   activeSection: string;
   onSelectSection: (sectionId: string) => void;
   onOpenBatch?: () => void;
@@ -18,15 +20,26 @@ const NAV_ITEMS = [
   { id: "methodology", label: "Methodology" },
 ];
 
-export function TopNav({ health, apiOffline, activeSection, onSelectSection, onOpenBatch }: TopNavProps) {
+export function TopNav({
+  health,
+  apiOffline,
+  healthRetrying = false,
+  onRetryHealth,
+  activeSection,
+  onSelectSection,
+  onOpenBatch,
+}: TopNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isReady = Boolean(health?.full_prediction_service_ready) && !apiOffline;
-  const statusLabel = apiOffline
-    ? "API Offline"
-    : isReady
-      ? `API Ready · ${health?.model_version ?? ""}`
-      : "Model Loading";
+  const isReachableUnready = Boolean(health) && !health?.full_prediction_service_ready;
+  const statusLabel = isReachableUnready
+    ? "API Reachable · Model Unavailable"
+    : apiOffline
+      ? "API Unreachable"
+      : isReady
+        ? `API Ready · ${health?.model_version ?? ""}`
+        : "Model Loading";
 
   return (
     <header className="relative z-30 flex h-[72px] items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -105,7 +118,19 @@ export function TopNav({ health, apiOffline, activeSection, onSelectSection, onO
                   : "bg-[var(--semantic-warn)]"
             }`}
           />
-          <span className="max-w-[160px] truncate">{apiOffline ? "API Offline" : isReady ? "Model Ready" : "Connecting"}</span>
+          <span className="max-w-[160px] truncate">
+            {isReachableUnready ? "Model Unready" : apiOffline ? "API Offline" : isReady ? "Model Ready" : "Connecting"}
+          </span>
+          {onRetryHealth && (apiOffline || isReachableUnready) && (
+            <button
+              type="button"
+              disabled={healthRetrying}
+              onClick={onRetryHealth}
+              className="ml-1 rounded-full bg-white px-2 py-0.5 text-[10.5px] font-semibold text-[var(--ink-primary)] border border-[var(--border-subtle)] hover:bg-[var(--surface-cream)] disabled:opacity-60 cursor-pointer"
+            >
+              {healthRetrying ? "…" : "Retry"}
+            </button>
+          )}
         </div>
 
         <button

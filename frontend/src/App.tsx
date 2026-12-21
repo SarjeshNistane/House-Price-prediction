@@ -64,6 +64,9 @@ export function App() {
   const [performance, setPerformance] = useState<PerformanceResponse | null>(null);
   const [apiOffline, setApiOffline] = useState(!API_CONFIG.isConfigured);
   const apiConfigError = API_CONFIG.errorMessage;
+  const [healthRetrying, setHealthRetrying] = useState(false);
+  const [metadataError, setMetadataError] = useState<string | null>(null);
+  const [metadataRetrying, setMetadataRetrying] = useState(false);
   const [marketError, setMarketError] = useState<string | null>(null);
   const [marketRetrying, setMarketRetrying] = useState(false);
   const [perfError, setPerfError] = useState<string | null>(null);
@@ -122,6 +125,11 @@ export function App() {
       }
       if (metaRes.status === "fulfilled") {
         setMetadata(metaRes.value);
+        setMetadataError(null);
+      } else {
+        setMetadataError(
+          metaRes.reason instanceof Error ? metaRes.reason.message : "Metadata temporarily unavailable."
+        );
       }
       if (perfRes.status === "fulfilled") {
         setPerformance(perfRes.value);
@@ -137,6 +145,35 @@ export function App() {
       cancelled = true;
     };
   }, []);
+
+  const handleRetryHealth = async () => {
+    if (!API_CONFIG.isConfigured || healthRetrying) return;
+    setHealthRetrying(true);
+    try {
+      const h = await estateApi.health();
+      setHealth(h);
+      setApiOffline(!h.full_prediction_service_ready);
+    } catch {
+      setHealth(null);
+      setApiOffline(true);
+    } finally {
+      setHealthRetrying(false);
+    }
+  };
+
+  const handleRetryMetadata = async () => {
+    if (!API_CONFIG.isConfigured || metadataRetrying) return;
+    setMetadataRetrying(true);
+    try {
+      const meta = await estateApi.metadata();
+      setMetadata(meta);
+      setMetadataError(null);
+    } catch (err) {
+      setMetadataError(err instanceof Error ? err.message : "Metadata temporarily unavailable.");
+    } finally {
+      setMetadataRetrying(false);
+    }
+  };
 
   const handleRetryMarket = async () => {
     if (!API_CONFIG.isConfigured || marketRetrying) return;
@@ -331,6 +368,8 @@ export function App() {
         <TopNav
           health={health}
           apiOffline={apiOffline}
+          healthRetrying={healthRetrying}
+          onRetryHealth={API_CONFIG.isConfigured ? handleRetryHealth : undefined}
           activeSection={activeSection}
           onSelectSection={handleSelectSection}
           onOpenBatch={() => setBatchOpen(true)}
@@ -388,6 +427,9 @@ export function App() {
               intervalLevel={intervalLevel}
               onChangeIntervalLevel={setIntervalLevel}
               metadata={metadata}
+              metadataError={metadataError}
+              metadataRetrying={metadataRetrying}
+              onRetryMetadata={API_CONFIG.isConfigured ? handleRetryMetadata : undefined}
               errors={formErrors}
               isSubmitting={isPredicting}
               apiOffline={apiOffline}

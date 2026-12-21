@@ -39,6 +39,9 @@ interface FullEstimatorFormProps {
   intervalLevel: IntervalLevel;
   onChangeIntervalLevel: (lvl: IntervalLevel) => void;
   metadata: MetadataResponse | null;
+  metadataError?: string | null;
+  metadataRetrying?: boolean;
+  onRetryMetadata?: () => void;
   errors: EstimatorFormErrors;
   isSubmitting: boolean;
   apiOffline: boolean;
@@ -54,6 +57,9 @@ export function FullEstimatorForm({
   intervalLevel,
   onChangeIntervalLevel,
   metadata,
+  metadataError,
+  metadataRetrying = false,
+  onRetryMetadata,
   errors,
   isSubmitting,
   apiOffline,
@@ -97,6 +103,19 @@ export function FullEstimatorForm({
             Optional numeric fields left blank are handled by the trained pipeline imputer (never forced to zero).
           </p>
         </div>
+        {metadataError && onRetryMetadata && (
+          <div className="flex items-center gap-2 rounded-xl border border-[var(--semantic-warn)]/40 bg-[#FDF4EA] px-3 py-1.5 text-[11.5px] text-[#743F0E]">
+            <span>Metadata unavailable (using verified defaults).</span>
+            <button
+              type="button"
+              disabled={metadataRetrying}
+              onClick={onRetryMetadata}
+              className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink-primary)] border border-[var(--border-subtle)] disabled:opacity-60 cursor-pointer"
+            >
+              {metadataRetrying ? "Retrying…" : "Retry"}
+            </button>
+          </div>
+        )}
       </div>
 
       {/* PRIMARY 4 INPUTS */}
