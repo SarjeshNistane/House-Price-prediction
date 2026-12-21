@@ -62,7 +62,7 @@ jobs:
         run: npm run typecheck
 
       - name: Run frontend unit tests
-        run: node --test tests/csv_test.mjs tests/api_config_test.mjs tests/api_error_test.mjs
+        run: node --test tests/*.mjs
 
       - name: Build production bundle for GitHub Pages
         env:

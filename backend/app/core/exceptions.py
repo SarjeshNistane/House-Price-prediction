@@ -18,8 +18,12 @@ class UnsupportedIntervalError(ValueError):
     """Raised when an unsupported conformal nominal coverage level is requested."""
 
 
+class ExplanationUnavailableError(RuntimeError):
+    """Raised when the SHAP explainer failed to initialize on startup."""
+
+
 class ExplanationError(RuntimeError):
-    """Raised when SHAP explanation generation fails."""
+    """Raised when SHAP explanation computation fails unexpectedly at runtime."""
 
 
 def register_exception_handlers(app: FastAPI) -> None:
@@ -41,6 +45,17 @@ def register_exception_handlers(app: FastAPI) -> None:
             content={
                 "error": "unsupported_interval_level",
                 "message": str(exc),
+            },
+        )
+
+    @app.exception_handler(ExplanationUnavailableError)
+    async def explanation_unavailable_handler(_: Request, exc: ExplanationUnavailableError) -> JSONResponse:
+        logger.warning("Explanation unavailable: %s", exc)
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "error": "explanation_unavailable",
+                "message": "SHAP explanation service is currently unavailable.",
             },
         )
 

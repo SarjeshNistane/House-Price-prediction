@@ -17,6 +17,9 @@ import { formatINR, formatNumber } from "../../lib/format";
 interface PerformanceTabsProps {
   performance: PerformanceResponse | null;
   apiOffline: boolean;
+  isRetrying?: boolean;
+  errorMessage?: string | null;
+  onRetry?: () => void;
 }
 
 type TabId = "test" | "conformal" | "cv";
@@ -27,7 +30,13 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "cv", label: "Development Model Comparison" },
 ];
 
-export function PerformanceTabs({ performance, apiOffline }: PerformanceTabsProps) {
+export function PerformanceTabs({
+  performance,
+  apiOffline,
+  isRetrying = false,
+  errorMessage,
+  onRetry,
+}: PerformanceTabsProps) {
   const [activeTab, setActiveTab] = useState<TabId>("test");
   const [covLevel, setCovLevel] = useState<80 | 90 | 95>(90);
 
@@ -84,10 +93,24 @@ export function PerformanceTabs({ performance, apiOffline }: PerformanceTabsProp
       {/* Content */}
       <div className="mt-7">
         {apiOffline || !performance ? (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-cream)] p-6 text-[13.5px] text-[var(--ink-secondary)]">
-            {apiOffline
-              ? "FastAPI backend is offline. Start the server to load live performance metrics."
-              : "Loading verified model performance metrics…"}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-cream)] p-6 text-[13.5px] text-[var(--ink-secondary)]">
+            <span>
+              {errorMessage
+                ? errorMessage
+                : apiOffline
+                  ? "FastAPI backend is offline. Start the server to load live performance metrics."
+                  : "Loading verified model performance metrics…"}
+            </span>
+            {onRetry && (
+              <button
+                type="button"
+                disabled={isRetrying}
+                onClick={onRetry}
+                className="rounded-full border border-[var(--border-subtle)] bg-white px-4 py-1.5 text-[12px] font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-pill)] disabled:opacity-60 cursor-pointer"
+              >
+                {isRetrying ? "Retrying…" : "Retry Performance"}
+              </button>
+            )}
           </div>
         ) : activeTab === "test" ? (
           <IndependentTestTab performance={performance} />

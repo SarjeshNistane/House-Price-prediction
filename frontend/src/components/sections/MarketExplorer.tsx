@@ -15,6 +15,9 @@ import { formatINR, formatNumber, formatSqft } from "../../lib/format";
 interface MarketExplorerProps {
   market: MarketSummaryResponse | null;
   apiOffline: boolean;
+  isRetrying?: boolean;
+  errorMessage?: string | null;
+  onRetry?: () => void;
 }
 
 const CITY_COLORS: Record<string, string> = {
@@ -24,7 +27,13 @@ const CITY_COLORS: Record<string, string> = {
   Nagpur: "#8A8175",
 };
 
-export function MarketExplorer({ market, apiOffline }: MarketExplorerProps) {
+export function MarketExplorer({
+  market,
+  apiOffline,
+  isRetrying = false,
+  errorMessage,
+  onRetry,
+}: MarketExplorerProps) {
   const cities = market?.cities ?? [];
 
   const chartData = cities.map((c) => ({
@@ -58,10 +67,24 @@ export function MarketExplorer({ market, apiOffline }: MarketExplorerProps) {
       </div>
 
       {apiOffline || cities.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-[var(--border-subtle)] bg-white p-6 text-[13.5px] text-[var(--ink-secondary)]">
-          {apiOffline
-            ? "FastAPI backend is offline. Start the server to load live city-wise historical statistics."
-            : "Loading city-wise historical statistics…"}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-white p-6 text-[13.5px] text-[var(--ink-secondary)]">
+          <span>
+            {errorMessage
+              ? errorMessage
+              : apiOffline
+                ? "FastAPI backend is offline. Start the server to load live city-wise historical statistics."
+                : "Loading city-wise historical statistics…"}
+          </span>
+          {onRetry && (
+            <button
+              type="button"
+              disabled={isRetrying}
+              onClick={onRetry}
+              className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-4 py-1.5 text-[12px] font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-cream)] disabled:opacity-60 cursor-pointer"
+            >
+              {isRetrying ? "Retrying…" : "Retry Market Data"}
+            </button>
+          )}
         </div>
       ) : (
         <>

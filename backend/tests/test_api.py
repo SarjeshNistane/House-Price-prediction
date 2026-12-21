@@ -93,8 +93,9 @@ class TestEstateIQAPI(unittest.TestCase):
                 self.assertGreater(p.json()["estimated_price_inr"], 0)
 
                 e = c.post("/explain", json=SAMPLE_PUNE)
-                self.assertEqual(e.status_code, 500)
-                self.assertEqual(e.json()["error"], "explanation_failed")
+                self.assertEqual(e.status_code, 503)
+                self.assertEqual(e.json()["error"], "explanation_unavailable")
+                self.assertNotIn("traceback", e.text.lower())
 
     def test_missing_artifact_health_and_503(self):
         bad_cfg = Settings(

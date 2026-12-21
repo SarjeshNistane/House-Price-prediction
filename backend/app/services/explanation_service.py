@@ -9,7 +9,11 @@ import numpy as np
 import pandas as pd
 
 from backend.app.core.config import DATASET_LIMITATION_NOTICE, SHAP_INTERPRETATION_NOTICE
-from backend.app.core.exceptions import ExplanationError, ModelNotReadyError
+from backend.app.core.exceptions import (
+    ExplanationError,
+    ExplanationUnavailableError,
+    ModelNotReadyError,
+)
 from backend.app.schemas.explanation import ExplanationResponse, FeatureContribution
 from backend.app.schemas.property import PropertyInput
 from backend.app.services.model_loader import EXPECTED_FEATURE_ORDER, ModelBundle
@@ -19,7 +23,7 @@ def explain_single(prop: PropertyInput, bundle: ModelBundle) -> ExplanationRespo
     if not bundle.model_ready:
         raise ModelNotReadyError(bundle.load_error or "Model bundle is not ready.")
     if not bundle.explanation_ready or bundle.explainer is None:
-        raise ExplanationError("SHAP explainer is not initialized for the serving model.")
+        raise ExplanationUnavailableError("SHAP explainer is not initialized for the serving model.")
 
     try:
         row_dict = prop.to_model_row()
@@ -72,7 +76,7 @@ def explain_single(prop: PropertyInput, bundle: ModelBundle) -> ExplanationRespo
             interpretation_notice=SHAP_INTERPRETATION_NOTICE,
             dataset_limitation_notice=DATASET_LIMITATION_NOTICE,
         )
-    except (ModelNotReadyError, ExplanationError):
+    except (ModelNotReadyError, ExplanationUnavailableError, ExplanationError):
         raise
     except Exception as exc:
         raise ExplanationError(f"SHAP computation failed: {exc}") from exc

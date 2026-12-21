@@ -64,6 +64,10 @@ export function App() {
   const [performance, setPerformance] = useState<PerformanceResponse | null>(null);
   const [apiOffline, setApiOffline] = useState(!API_CONFIG.isConfigured);
   const apiConfigError = API_CONFIG.errorMessage;
+  const [marketError, setMarketError] = useState<string | null>(null);
+  const [marketRetrying, setMarketRetrying] = useState(false);
+  const [perfError, setPerfError] = useState<string | null>(null);
+  const [perfRetrying, setPerfRetrying] = useState(false);
 
   const [activeSection, setActiveSection] = useState("estimate");
   const [formValues, setFormValues] = useState<EstimatorFormValues>(INITIAL_FORM);
@@ -110,12 +114,22 @@ export function App() {
 
       if (mRes.status === "fulfilled") {
         setMarket(mRes.value);
+        setMarketError(null);
+      } else {
+        setMarketError(
+          mRes.reason instanceof Error ? mRes.reason.message : "Market summary temporarily unavailable."
+        );
       }
       if (metaRes.status === "fulfilled") {
         setMetadata(metaRes.value);
       }
       if (perfRes.status === "fulfilled") {
         setPerformance(perfRes.value);
+        setPerfError(null);
+      } else {
+        setPerfError(
+          perfRes.reason instanceof Error ? perfRes.reason.message : "Performance metrics temporarily unavailable."
+        );
       }
     }
     loadInitial();
@@ -123,6 +137,34 @@ export function App() {
       cancelled = true;
     };
   }, []);
+
+  const handleRetryMarket = async () => {
+    if (!API_CONFIG.isConfigured || marketRetrying) return;
+    setMarketRetrying(true);
+    try {
+      const m = await estateApi.marketSummary();
+      setMarket(m);
+      setMarketError(null);
+    } catch (err) {
+      setMarketError(err instanceof Error ? err.message : "Market summary temporarily unavailable.");
+    } finally {
+      setMarketRetrying(false);
+    }
+  };
+
+  const handleRetryPerformance = async () => {
+    if (!API_CONFIG.isConfigured || perfRetrying) return;
+    setPerfRetrying(true);
+    try {
+      const p = await estateApi.performance();
+      setPerformance(p);
+      setPerfError(null);
+    } catch (err) {
+      setPerfError(err instanceof Error ? err.message : "Performance metrics temporarily unavailable.");
+    } finally {
+      setPerfRetrying(false);
+    }
+  };
 
   const updateField = <K extends keyof EstimatorFormValues>(key: K, val: EstimatorFormValues[K]) => {
     setFormValues((prev) => ({ ...prev, [key]: val }));
@@ -372,10 +414,22 @@ export function App() {
           <DarkOverviewBand metadata={metadata} performance={performance} />
 
           {/* STAGE 08.2.5: Supported-City Historical Market Explorer */}
-          <MarketExplorer market={market} apiOffline={apiOffline} />
+          <MarketExplorer
+            market={market}
+            apiOffline={apiOffline}
+            isRetrying={marketRetrying}
+            errorMessage={marketError}
+            onRetry={API_CONFIG.isConfigured ? handleRetryMarket : undefined}
+          />
 
           {/* STAGE 08.2.6: Model Performance Dashboard */}
-          <PerformanceTabs performance={performance} apiOffline={apiOffline} />
+          <PerformanceTabs
+            performance={performance}
+            apiOffline={apiOffline}
+            isRetrying={perfRetrying}
+            errorMessage={perfError}
+            onRetry={API_CONFIG.isConfigured ? handleRetryPerformance : undefined}
+          />
 
           {/* STAGE 08.2.7: Methodology Specification Grid */}
           <MethodologyGrid metadata={metadata} />
