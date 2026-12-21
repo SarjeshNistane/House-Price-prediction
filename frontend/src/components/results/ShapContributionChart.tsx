@@ -53,7 +53,7 @@ export function ShapContributionChart({ explanation }: ShapContributionChartProp
       {/* Additivity equation strip */}
       <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-[var(--surface-cream)]/85 px-4 py-3 text-[12.5px] tabular-nums">
         <div>
-          <div className="text-[11px] uppercase tracking-[0.05em] text-[var(--ink-muted)]">Baseline (log1p)</div>
+          <div className="text-[11px] uppercase tracking-[0.05em] text-[var(--ink-muted)]">Baseline Score</div>
           <div className="font-semibold text-[var(--ink-primary)]">{explanation.base_value_log.toFixed(4)}</div>
         </div>
         <div className="text-center">
@@ -118,11 +118,11 @@ export function ShapContributionChart({ explanation }: ShapContributionChartProp
       <div className="mt-2 flex flex-wrap items-center gap-4 text-[11.5px] text-[var(--ink-secondary)]">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-[var(--semantic-pos)]" />
-          Positive (+ pushes estimate higher in log1p space)
+          Positive (+ pushes estimate higher)
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-[var(--semantic-neg)]" />
-          Negative (− pushes estimate lower in log1p space)
+          Negative (− pushes estimate lower)
         </span>
       </div>
 

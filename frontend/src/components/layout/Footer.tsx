@@ -9,7 +9,7 @@ export function Footer({ modelVersion }: FooterProps) {
   const docsUrl = API_CONFIG.docsUrl;
 
   return (
-    <footer className="bg-[var(--surface-dark)] px-5 py-12 text-[var(--ink-on-dark)] sm:px-8 lg:px-10">
+    <footer className="glass-band-dark px-5 py-12 text-[var(--ink-on-dark)] sm:px-8 lg:px-10">
       <div className="mx-auto w-full max-w-[1440px]">
       <div className="grid gap-8 border-b border-white/10 pb-8 md:grid-cols-[1.35fr_1fr_1.15fr]">
         <div>
@@ -20,8 +20,8 @@ export function Footer({ modelVersion }: FooterProps) {
             Intelligent Property Price Estimation
           </p>
           <p className="mt-3 max-w-md text-[13.5px] leading-relaxed text-[var(--ink-on-dark-muted)]">
-            Pooled multi-city residential flat asking-price estimation platform with group-aware split conformal
-            prediction intervals and exact TreeSHAP explainability.
+            Multi-city residential flat asking-price estimation platform with expected price ranges and clear
+            feature breakdowns.
           </p>
         </div>
 

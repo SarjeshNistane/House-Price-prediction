@@ -96,8 +96,8 @@ export function HeroSection({
               Intelligent Property
               <br className="hidden sm:inline" /> Price Estimation
             </h1>
-            <p className="mt-2.5 text-[13px] sm:text-[14px] text-white/85">
-              Conformal prediction intervals &amp; SHAP explainability across four Indian cities.
+            <p className="mt-2.5 text-[13.5px] sm:text-[15px] text-white/90">
+              Expected price ranges &amp; clear feature breakdowns across four Indian cities.
             </p>
           </motion.div>
         </div>
@@ -131,7 +131,7 @@ export function HeroSection({
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
-          className="hidden lg:block absolute bottom-5 left-5 z-20 w-[410px] rounded-[var(--radius-card)] bg-white p-6 shadow-[var(--shadow-float)]"
+          className="glass-card hidden lg:block absolute bottom-5 left-5 z-20 w-[410px] rounded-[var(--radius-card)] p-6"
         >
           <EstimatorEntryCardContent
             selectedCity={selectedCity}
@@ -150,7 +150,7 @@ export function HeroSection({
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, delay: 0.14, ease: "easeOut" }}
-          className="hidden lg:block absolute bottom-5 right-5 z-20 w-[290px] rounded-[var(--radius-card)] bg-white p-5 shadow-[var(--shadow-float)]"
+          className="glass-card hidden lg:block absolute bottom-5 right-5 z-20 w-[290px] rounded-[var(--radius-card)] p-5"
         >
           <HistoricalSnapshotCardContent
             city={selectedCity}
@@ -361,8 +361,8 @@ function HistoricalSnapshotCardContent({ city, summary, apiOffline, isMumbai, is
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--semantic-warn)]" aria-hidden="true" />
               <span>
                 {isMumbai
-                  ? "Pooled 90% interval undercovered in Mumbai (77.6% observed)."
-                  : "Low-sample city (n=63 test, R²=0.176). Interpret cautiously."}
+                  ? "Less reliable in Mumbai (77.6% actual vs. 90% target)."
+                  : "Limited data in Nagpur (63 test homes). Interpret cautiously."}
               </span>
             </div>
           )}

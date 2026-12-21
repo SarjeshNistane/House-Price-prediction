@@ -39,7 +39,7 @@ export function DarkOverviewBand({ metadata, performance }: DarkOverviewBandProp
     : 16;
 
   return (
-    <section className="relative overflow-hidden bg-[var(--surface-dark)] px-5 py-12 text-[var(--ink-on-dark)] sm:px-8 lg:px-10 lg:py-16">
+    <section className="glass-band-dark relative overflow-hidden px-5 py-12 text-[var(--ink-on-dark)] sm:px-8 lg:px-10 lg:py-16">
       <div className="mx-auto w-full max-w-[1440px]">
       {/* Giant low-contrast watermark heading (AMBER HOUSE motif) */}
       <div
@@ -97,12 +97,12 @@ export function DarkOverviewBand({ metadata, performance }: DarkOverviewBandProp
 
           <div className="border-t border-white/15 pt-3.5">
             <div className="text-[12px] font-medium uppercase tracking-[0.06em] text-[var(--ink-on-dark-muted)]">
-              Conformal Cal.
+              Range Checked
             </div>
             <div className="mt-1.5 font-condensed text-[40px] sm:text-[46px] font-semibold leading-none tabular-nums">
               {metadata?.cal_groups != null ? formatNumber(metadata.cal_groups) : "—"}
             </div>
-            <div className="mt-1.5 text-[12.5px] text-[var(--ink-on-dark-muted)]">calibration groups</div>
+            <div className="mt-1.5 text-[12.5px] text-[var(--ink-on-dark-muted)]">property groups</div>
           </div>
         </div>
       </motion.div>

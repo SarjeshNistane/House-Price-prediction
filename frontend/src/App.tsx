@@ -17,6 +17,7 @@ import { ArchitectureGallery } from "./components/sections/ArchitectureGallery";
 import { Footer } from "./components/layout/Footer";
 import { BatchPredictionModal } from "./components/modals/BatchPredictionModal";
 import { API_CONFIG, estateApi } from "./lib/api";
+import { assetUrl } from "./lib/assets";
 import { validatePropertyFields } from "./lib/validation";
 import type {
   ExplanationResponse,
@@ -326,9 +327,28 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[var(--surface-white)]">
+    <div className="relative min-h-screen w-full">
+      {/* Continuous full-page architectural background behind all frosted glass sections */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#14110d]"
+      >
+        <img
+          src={assetUrl("images/hero-residence.jpg")}
+          alt=""
+          className="h-full w-full object-cover object-center scale-[1.03]"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(16,13,10,0.40) 0%, rgba(16,13,10,0.48) 50%, rgba(16,13,10,0.62) 100%)",
+          }}
+        />
+      </div>
+
       {/* Full-width edge-to-edge responsive shell across desktop, laptop, tablet & mobile */}
-      <div className="w-full bg-[var(--surface-white)]">
+      <div className="relative z-10 w-full">
         <FreshnessBanner modelVersion={health?.model_version} />
 
         <TopNav

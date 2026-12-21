@@ -44,10 +44,10 @@ const PANELS = [
   },
   {
     num: "05",
-    title: "Conformal Calibration & TreeSHAP",
+    title: "Reliable Price Ranges & Breakdowns",
     body:
-      "A separate v1.0.0-conformal estimator fit on 4,046 rows and calibrated on 1,006 rows (974 groups) yields finite-sample group-max quantiles for 80%, 90%, and 95% nominal coverage. Exact shap.TreeExplainer binds directly to that same estimator with machine-precision additivity (7.11e-14 on Task 06 audit).",
-    stat: "q90 = 0.5505 · TreeSHAP exact",
+      "A dedicated range-checked model (fit on 4,046 rows and checked on 1,006 unseen rows / 974 groups) generates 80%, 90%, and 95% expected price ranges alongside exact feature-by-feature explanations showing why each estimate moved up or down.",
+    stat: "80 / 90 / 95% verified ranges",
     image: null,
     alt: "",
   },
@@ -66,7 +66,7 @@ export function MethodologyGrid({ metadata }: MethodologyGridProps) {
   return (
     <section
       id="methodology"
-      className="scroll-mt-[84px] relative overflow-hidden bg-[var(--surface-cream)] px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
+      className="glass-band-light scroll-mt-[84px] relative overflow-hidden px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
     >
       <div className="mx-auto w-full max-w-[1440px]">
       {/* Subtle watermark heading (AMBER HOUSE SPECIFICATION motif) */}

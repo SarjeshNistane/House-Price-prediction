@@ -46,7 +46,7 @@ export function MarketExplorer({
   return (
     <section
       id="markets"
-      className="scroll-mt-[84px] bg-[var(--surface-cream)] px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
+      className="glass-band-light scroll-mt-[84px] px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
     >
       <div className="mx-auto w-full max-w-[1440px]">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">

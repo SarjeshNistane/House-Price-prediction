@@ -42,7 +42,7 @@ export function TopNav({
         : "Model Loading";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)]/80 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-white/40 bg-white/75 backdrop-blur-xl shadow-[0_6px_24px_rgba(15,12,9,0.08)]">
       <div className="mx-auto flex h-[72px] w-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-10">
       {/* Brand mark & wordmark */}
       <a

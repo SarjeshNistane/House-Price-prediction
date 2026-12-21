@@ -25,9 +25,9 @@ interface PerformanceTabsProps {
 type TabId = "test" | "conformal" | "cv";
 
 const TABS: { id: TabId; label: string }[] = [
-  { id: "test", label: "Independent Test Performance" },
-  { id: "conformal", label: "Conformal Coverage" },
-  { id: "cv", label: "Development Model Comparison" },
+  { id: "test", label: "Test Results" },
+  { id: "conformal", label: "Range Reliability" },
+  { id: "cv", label: "Model Comparison" },
 ];
 
 export function PerformanceTabs({
@@ -43,7 +43,7 @@ export function PerformanceTabs({
   return (
     <section
       id="performance"
-      className="scroll-mt-[84px] bg-white px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
+      className="glass-band-white scroll-mt-[84px] px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
     >
       <div className="mx-auto w-full max-w-[1440px]">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
@@ -338,10 +338,9 @@ function ConformalCoverageTab({
       <div className="flex items-start gap-2.5 rounded-xl border border-[var(--semantic-warn)]/50 bg-[#FDF4EA] px-4 py-3 text-[13px] text-[#743F0E]">
         <AlertTriangle className="mt-0.5 h-4.5 w-4.5 shrink-0 text-[var(--semantic-warn)]" aria-hidden="true" />
         <span>
-          <strong>Critical Mumbai Finding:</strong> At <strong>90% nominal</strong> coverage, Mumbai achieved only{" "}
-          <strong>77.60% observed test coverage</strong> (n = 183, 95% CI [71.35%, 83.89%]) — undercovering by ~12.4
-          percentage points due to unobserved micro-locality dispersion. Pooled conformal calibration does not
-          guarantee city-conditional coverage.
+          <strong>Important Mumbai Note:</strong> For a <strong>90% target range</strong>, Mumbai achieved{" "}
+          <strong>77.60% actual accuracy</strong> (n = 183, 95% CI [71.35%, 83.89%]) — about 12.4 percentage points
+          below target because neighborhood-level prices vary widely. City-level reliability is not identical across all four cities.
         </span>
       </div>
 
@@ -350,9 +349,9 @@ function ConformalCoverageTab({
         <table className="min-w-full divide-y divide-[var(--border-subtle)] text-left text-[12.5px]">
           <thead className="bg-[var(--surface-cream)] text-[11px] uppercase tracking-[0.05em] text-[var(--ink-secondary)]">
             <tr>
-              <th className="px-4 py-3 font-semibold">Nominal Coverage</th>
-              <th className="px-4 py-3 font-semibold text-right">Locked Quantile q (log)</th>
-              <th className="px-4 py-3 font-semibold text-right">Empirical Test Coverage</th>
+              <th className="px-4 py-3 font-semibold">Target Range</th>
+              <th className="px-4 py-3 font-semibold text-right">Range Spread (Log)</th>
+              <th className="px-4 py-3 font-semibold text-right">Actual Accuracy</th>
               <th className="px-4 py-3 font-semibold text-right">95% Group-Bootstrap CI</th>
               <th className="px-4 py-3 font-semibold text-right">Median Width (INR)</th>
               <th className="px-4 py-3 font-semibold text-right">Mean Rel. Width</th>
@@ -384,10 +383,10 @@ function ConformalCoverageTab({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
-              City-Wise Empirical Coverage vs. {covLevel}% Nominal Target
+              Actual Range Accuracy by City vs. {covLevel}% Target
             </h3>
-            <p className="mt-0.5 text-[11.5px] text-[var(--ink-muted)]">
-              Dashed reference line indicates nominal pooled target ({covLevel}%).
+            <p className="mt-0.5 text-[12px] text-[var(--ink-muted)]">
+              Dashed line marks the overall target ({covLevel}%).
             </p>
           </div>
 
