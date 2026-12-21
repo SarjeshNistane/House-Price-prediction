@@ -46,22 +46,22 @@ export function MarketExplorer({
   return (
     <section
       id="markets"
-      className="bg-[var(--surface-cream)] px-4 py-14 sm:px-6 lg:px-10 lg:py-20"
+      className="bg-[var(--surface-cream)] px-5 py-12 sm:px-8 lg:px-12 lg:py-16"
     >
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
         <div>
-          <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+          <span className="text-[12px] font-medium uppercase tracking-[0.09em] text-[var(--ink-muted)]">
             Supported-City Dataset Explorer
           </span>
-          <h2 className="mt-1 font-display text-[clamp(1.8rem,3.2vw,2.6rem)] font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
+          <h2 className="mt-1 font-display text-[clamp(1.9rem,3.2vw,2.75rem)] font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
             Historical Listing Distribution
           </h2>
-          <p className="mt-1.5 max-w-2xl text-[13.5px] text-[var(--ink-secondary)]">
+          <p className="mt-1.5 max-w-3xl text-[14.5px] leading-relaxed text-[var(--ink-secondary)]">
             {market?.label ??
               "Summary of eligible historical scraped residential flat listings (NOT current 2026 market prices or official valuations)."}
           </p>
         </div>
-        <span className="rounded-full border border-[var(--border-subtle)] bg-white px-3.5 py-1.5 text-[11.5px] font-medium text-[var(--ink-secondary)]">
+        <span className="rounded-full border border-[var(--border-subtle)] bg-white px-4 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)]">
           Source: GET /market/summary
         </span>
       </div>
@@ -100,51 +100,51 @@ export function MarketExplorer({
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-display text-[20px] font-semibold text-[var(--ink-primary)]">
+                      <h3 className="font-display text-[22px] font-semibold text-[var(--ink-primary)]">
                         {c.city}
                       </h3>
-                      <span className="rounded-full bg-[var(--surface-cream)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)] tabular-nums">
+                      <span className="rounded-full bg-[var(--surface-cream)] px-3 py-0.5 text-[12px] font-semibold text-[var(--ink-secondary)] tabular-nums">
                         {c.share_pct.toFixed(1)}%
                       </span>
                     </div>
 
-                    <div className="mt-3 font-condensed text-[34px] font-bold leading-none text-[var(--ink-primary)] tabular-nums">
+                    <div className="mt-3 font-condensed text-[40px] font-bold leading-none text-[var(--ink-primary)] tabular-nums">
                       {formatINR(c.median_amount_inr)}
                     </div>
-                    <div className="mt-1 text-[11.5px] text-[var(--ink-muted)]">
+                    <div className="mt-1.5 text-[13px] text-[var(--ink-secondary)]">
                       Median asking price · n = {formatNumber(c.n_records)}
                     </div>
 
-                    <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2.5 border-t border-[var(--border-subtle)] pt-3.5 text-[12px]">
+                    <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-[var(--border-subtle)] pt-4 text-[13.5px]">
                       <div>
-                        <dt className="text-[10.5px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+                        <dt className="text-[11.5px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">
                           Med. Area
                         </dt>
-                        <dd className="font-semibold text-[var(--ink-primary)] tabular-nums">
+                        <dd className="mt-0.5 font-semibold text-[var(--ink-primary)] tabular-nums">
                           {formatSqft(c.median_area_sqft)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10.5px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+                        <dt className="text-[11.5px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">
                           EDA ₹/sqft
                         </dt>
-                        <dd className="font-semibold text-[var(--ink-primary)] tabular-nums">
+                        <dd className="mt-0.5 font-semibold text-[var(--ink-primary)] tabular-nums">
                           ₹{formatNumber(c.median_eda_price_per_sqft)}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10.5px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+                        <dt className="text-[11.5px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">
                           Carpet Share
                         </dt>
-                        <dd className="font-semibold text-[var(--ink-primary)] tabular-nums">
+                        <dd className="mt-0.5 font-semibold text-[var(--ink-primary)] tabular-nums">
                           {c.carpet_pct.toFixed(1)}%
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10.5px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">
+                        <dt className="text-[11.5px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">
                           &gt; ₹10 Cr
                         </dt>
-                        <dd className="font-semibold text-[var(--ink-primary)] tabular-nums">
+                        <dd className="mt-0.5 font-semibold text-[var(--ink-primary)] tabular-nums">
                           {formatNumber(c.extreme_gt_10cr_count)}
                         </dd>
                       </div>
@@ -152,8 +152,8 @@ export function MarketExplorer({
                   </div>
 
                   {(isNagpur || isMumbai) && (
-                    <div className="mt-4 flex items-start gap-1.5 rounded-xl bg-[#FDF4EA] px-2.5 py-2 text-[11px] leading-snug text-[#7C4711]">
-                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--semantic-warn)]" aria-hidden="true" />
+                    <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#FDF4EA] px-3 py-2.5 text-[12px] leading-snug text-[#7C4711]">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--semantic-warn)]" aria-hidden="true" />
                       <span>
                         {isNagpur
                           ? "Low sample size (312 eligible rows total). High uncertainty."

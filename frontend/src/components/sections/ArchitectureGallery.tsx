@@ -47,7 +47,7 @@ export function ArchitectureGallery() {
   }, [lightboxOpen]);
 
   return (
-    <section className="bg-white px-4 py-14 sm:px-6 lg:px-10 lg:py-20">
+    <section className="bg-white px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
       {/* Wide architectural banner with giant watermark GALLERY (AMBER HOUSE motif) */}
       <button
         type="button"
@@ -55,27 +55,27 @@ export function ArchitectureGallery() {
         aria-label={`Open ${active.title} in lightbox`}
         className="group relative block w-full overflow-hidden rounded-[var(--radius-hero)] bg-[#1f1c18] text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-peach)]"
       >
-        <div className="relative h-[280px] sm:h-[380px] lg:h-[440px]">
+        <div className="relative h-[300px] sm:h-[400px] lg:h-[460px]">
           <img
             src={active.src}
             alt={active.title}
             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-black/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-black/25" />
 
           <div
             aria-hidden="true"
-            className="pointer-events-none select-none absolute inset-x-0 top-5 text-center font-display text-[clamp(3.2rem,10vw,8.5rem)] font-bold leading-none tracking-[-0.03em] text-white/30"
+            className="pointer-events-none select-none absolute inset-x-0 top-5 text-center font-display text-[clamp(3.4rem,10vw,8.5rem)] font-bold leading-none tracking-[-0.03em] text-white/30"
           >
             GALLERY
           </div>
 
-          <div className="absolute bottom-4 left-5 right-5 flex flex-wrap items-end justify-between gap-2 text-white">
+          <div className="absolute bottom-5 left-6 right-6 flex flex-wrap items-end justify-between gap-2 text-white">
             <div>
-              <div className="font-display text-[19px] font-semibold">{active.title}</div>
-              <div className="text-[11.5px] text-white/80">{active.caption}</div>
+              <div className="font-display text-[22px] font-semibold">{active.title}</div>
+              <div className="text-[13px] text-white/85">{active.caption}</div>
             </div>
-            <span className="rounded-full bg-black/40 px-3 py-1 text-[11px] font-medium backdrop-blur-sm">
+            <span className="rounded-full bg-black/45 px-3.5 py-1.5 text-[12px] font-medium backdrop-blur-sm">
               Click to expand
             </span>
           </div>
@@ -83,7 +83,7 @@ export function ArchitectureGallery() {
       </button>
 
       {/* Four selectable thumbnails */}
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {GALLERY_ITEMS.map((item, idx) => {
           const isCurrent = idx === selectedIdx;
           return (
@@ -95,7 +95,7 @@ export function ArchitectureGallery() {
               className={`group overflow-hidden rounded-xl border transition-all cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-peach)] ${
                 isCurrent
                   ? "border-[var(--surface-charcoal)] ring-1 ring-[var(--surface-charcoal)]"
-                  : "border-[var(--border-subtle)] opacity-80 hover:opacity-100"
+                  : "border-[var(--border-subtle)] opacity-85 hover:opacity-100"
               }`}
             >
               <div className="aspect-[16/10] overflow-hidden bg-[var(--surface-cream)]">
@@ -106,7 +106,7 @@ export function ArchitectureGallery() {
                   loading="lazy"
                 />
               </div>
-              <div className="px-2.5 py-2 text-[11px] font-medium text-[var(--ink-secondary)] truncate">
+              <div className="px-3 py-2.5 text-[12.5px] font-medium text-[var(--ink-primary)] truncate">
                 {item.title}
               </div>
             </button>

@@ -66,22 +66,22 @@ export function MethodologyGrid({ metadata }: MethodologyGridProps) {
   return (
     <section
       id="methodology"
-      className="relative overflow-hidden bg-[var(--surface-cream)] px-4 py-14 sm:px-6 lg:px-10 lg:py-20"
+      className="relative overflow-hidden bg-[var(--surface-cream)] px-5 py-12 sm:px-8 lg:px-12 lg:py-16"
     >
       {/* Subtle watermark heading (AMBER HOUSE SPECIFICATION motif) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none font-display text-[clamp(2.8rem,8.8vw,7.4rem)] font-bold leading-none tracking-[-0.03em] text-[var(--watermark-light)]"
+        className="pointer-events-none select-none font-display text-[clamp(2.8rem,8.5vw,7.2rem)] font-bold leading-none tracking-[-0.03em] text-[var(--watermark-light)]"
       >
         SPECIFICATION
       </div>
 
-      <div className="relative z-10 -mt-3 sm:-mt-6 flex flex-wrap items-end justify-between gap-4 pb-8">
+      <div className="relative z-10 -mt-3 sm:-mt-5 flex flex-wrap items-end justify-between gap-4 pb-7">
         <div>
-          <h2 className="font-display text-[clamp(1.75rem,3vw,2.4rem)] font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+          <h2 className="font-display text-[clamp(1.9rem,3.1vw,2.6rem)] font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
             Every detail, carefully validated
           </h2>
-          <p className="mt-1 max-w-xl text-[13.5px] text-[var(--ink-secondary)]">
+          <p className="mt-1.5 max-w-2xl text-[14.5px] leading-relaxed text-[var(--ink-secondary)]">
             Six methodological pillars behind EstateIQ{" "}
             <span className="font-medium text-[var(--ink-primary)]">
               ({metadata?.model_version ?? "v1.0.0-conformal"})
@@ -92,12 +92,12 @@ export function MethodologyGrid({ metadata }: MethodologyGridProps) {
       </div>
 
       {/* Alternating architectural photo + flat taupe specification grid */}
-      <div className="relative z-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="relative z-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PANELS.slice(0, 3).map((p, idx) => (
-          <div key={p.num} className="grid gap-3">
+          <div key={p.num} className="grid grid-rows-2 gap-4">
             {idx % 2 === 0 ? (
               <>
-                <figure className="aspect-[4/3] overflow-hidden rounded-xl bg-[var(--surface-taupe)]">
+                <figure className="h-full overflow-hidden rounded-xl bg-[var(--surface-taupe)]">
                   <img
                     src={p.image!}
                     alt={p.alt}
@@ -110,7 +110,7 @@ export function MethodologyGrid({ metadata }: MethodologyGridProps) {
             ) : (
               <>
                 <TaupeCard panel={p} />
-                <figure className="aspect-[4/3] overflow-hidden rounded-xl bg-[var(--surface-taupe)]">
+                <figure className="h-full overflow-hidden rounded-xl bg-[var(--surface-taupe)]">
                   <img
                     src={p.image!}
                     alt={p.alt}
@@ -124,7 +124,7 @@ export function MethodologyGrid({ metadata }: MethodologyGridProps) {
         ))}
       </div>
 
-      <div className="relative z-10 mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="relative z-10 mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PANELS.slice(3, 6).map((p) => (
           <TaupeCard key={p.num} panel={p} />
         ))}
@@ -139,20 +139,20 @@ function TaupeCard({
   panel: { num: string; title: string; body: string; stat: string };
 }) {
   return (
-    <article className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-taupe)] p-5 sm:p-6">
+    <article className="flex h-full flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-taupe)] p-6">
       <div>
-        <div className="flex items-center justify-between">
-          <span className="font-condensed text-[15px] font-semibold tracking-[0.06em] text-[var(--ink-muted)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-condensed text-[18px] font-semibold tracking-[0.06em] text-[var(--ink-muted)]">
             {panel.num}
           </span>
-          <span className="text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--ink-secondary)]">
+          <span className="rounded-full bg-white/65 px-2.5 py-0.5 text-[11.5px] font-medium text-[var(--ink-primary)]">
             {panel.stat}
           </span>
         </div>
-        <h3 className="mt-2 font-display text-[19px] font-semibold leading-snug text-[var(--ink-primary)]">
+        <h3 className="mt-3 font-display text-[21px] font-semibold leading-snug text-[var(--ink-primary)]">
           {panel.title}
         </h3>
-        <p className="mt-2 text-[13px] leading-relaxed text-[var(--ink-secondary)]">
+        <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--ink-secondary)]">
           {panel.body}
         </p>
       </div>
