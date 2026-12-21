@@ -107,6 +107,18 @@ export function App() {
       } else {
         setHealth(null);
         setApiOffline(true);
+        // Single gentle retry for transient cold-start / network hiccups
+        setTimeout(async () => {
+          if (cancelled) return;
+          try {
+            const hRetry = await estateApi.health();
+            if (cancelled) return;
+            setHealth(hRetry);
+            setApiOffline(!hRetry.full_prediction_service_ready);
+          } catch {
+            // Keep offline state; user can still click Retry in TopNav
+          }
+        }, 2500);
       }
 
       if (mRes.status === "fulfilled") {
@@ -369,17 +381,19 @@ export function App() {
               onSubmit={handleSubmit}
             />
 
-            <ResultsSection
-              prediction={prediction}
-              predictionError={predictionError}
-              explanation={explanation}
-              explanationError={explanationError}
-              isPredicting={isPredicting}
-              isExplaining={isExplaining}
-              activeIntervalLevel={intervalLevel}
-              onSelectIntervalLevel={setIntervalLevel}
-              onRetryExplain={handleRetryExplain}
-            />
+            <div className="mx-auto w-full max-w-[1380px]">
+              <ResultsSection
+                prediction={prediction}
+                predictionError={predictionError}
+                explanation={explanation}
+                explanationError={explanationError}
+                isPredicting={isPredicting}
+                isExplaining={isExplaining}
+                activeIntervalLevel={intervalLevel}
+                onSelectIntervalLevel={setIntervalLevel}
+                onRetryExplain={handleRetryExplain}
+              />
+            </div>
           </div>
 
           {/* STAGE 08.2.5: PLANETVISION Split KPI Strip */}

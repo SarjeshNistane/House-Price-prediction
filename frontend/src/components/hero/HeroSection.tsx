@@ -332,28 +332,24 @@ function HistoricalSnapshotCardContent({ city, summary, apiOffline, isMumbai, is
         </span>
       </div>
 
-      {apiOffline ? (
-        <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-cream)] p-3 text-[12px] text-[var(--ink-secondary)]">
-          Start the FastAPI backend (`uvicorn backend.app.main:app --reload`) to load live historical statistics.
-        </div>
-      ) : summary ? (
+      {summary ? (
         <>
-          <div className="mt-2 font-condensed text-[34px] font-semibold leading-none text-[var(--ink-primary)] tabular-nums">
+          <div className="mt-2 font-condensed text-[36px] font-semibold leading-none text-[var(--ink-primary)] tabular-nums">
             {formatINR(summary.median_amount_inr)}
           </div>
-          <p className="mt-1 text-[11.5px] text-[var(--ink-secondary)]">
+          <p className="mt-1.5 text-[12.5px] text-[var(--ink-secondary)]">
             Median asking price · <span className="tabular-nums">n = {formatNumber(summary.n_records)}</span> listings
           </p>
 
-          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12px]">
+          <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--border-subtle)] pt-3 text-[12.5px]">
             <div>
-              <div className="text-[10.5px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">Med. Area</div>
+              <div className="text-[11px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">Med. Area</div>
               <div className="font-semibold text-[var(--ink-primary)] tabular-nums">
                 {formatSqft(summary.median_area_sqft)}
               </div>
             </div>
             <div>
-              <div className="text-[10.5px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">EDA ₹/sqft</div>
+              <div className="text-[11px] uppercase tracking-[0.04em] text-[var(--ink-muted)]">EDA ₹/sqft</div>
               <div className="font-semibold text-[var(--ink-primary)] tabular-nums">
                 ₹{formatNumber(summary.median_eda_price_per_sqft)}
               </div>
@@ -361,7 +357,7 @@ function HistoricalSnapshotCardContent({ city, summary, apiOffline, isMumbai, is
           </div>
 
           {(isMumbai || isNagpur) && (
-            <div className="mt-3 flex items-start gap-1.5 rounded-xl bg-[#FDF4EA] px-2.5 py-2 text-[11px] leading-snug text-[#7C4711]">
+            <div className="mt-3 flex items-start gap-1.5 rounded-xl bg-[#FDF4EA] px-2.5 py-2 text-[11.5px] leading-snug text-[#7C4711]">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--semantic-warn)]" aria-hidden="true" />
               <span>
                 {isMumbai
@@ -371,6 +367,10 @@ function HistoricalSnapshotCardContent({ city, summary, apiOffline, isMumbai, is
             </div>
           )}
         </>
+      ) : apiOffline ? (
+        <div className="mt-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-cream)] p-3 text-[12.5px] leading-relaxed text-[var(--ink-secondary)]">
+          API is temporarily unreachable. Click <strong>Retry</strong> in the header to reconnect and load historical statistics.
+        </div>
       ) : (
         <div className="mt-3 h-24 animate-pulse rounded-xl bg-[var(--surface-cream)]" />
       )}

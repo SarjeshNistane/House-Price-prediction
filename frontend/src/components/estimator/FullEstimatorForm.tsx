@@ -89,17 +89,17 @@ export function FullEstimatorForm({
         onSubmit();
       }}
       noValidate
-      className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-5 sm:p-7"
+      className="mx-auto w-full max-w-[1380px] rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-6 sm:p-8 lg:p-9"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-5">
         <div>
-          <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+          <span className="text-[12px] font-medium uppercase tracking-[0.09em] text-[var(--ink-muted)]">
             16-Feature Model Schema
           </span>
-          <h2 className="mt-1 font-display text-[24px] font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+          <h2 className="mt-1 font-display text-[26px] sm:text-[30px] font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
             Configure Property Details
           </h2>
-          <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
+          <p className="mt-1.5 text-[14.5px] text-[var(--ink-secondary)]">
             Optional numeric fields left blank are handled by the trained pipeline imputer (never forced to zero).
           </p>
         </div>
@@ -119,16 +119,16 @@ export function FullEstimatorForm({
       </div>
 
       {/* PRIMARY 4 INPUTS */}
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="est-city" className="text-[12px] font-medium text-[var(--ink-primary)]">
+      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="est-city" className="text-[13.5px] font-medium text-[var(--ink-primary)]">
             City <span className="text-[var(--semantic-err)]">*</span>
           </label>
           <select
             id="est-city"
             value={values.city}
             onChange={(e) => onChange("city", e.target.value as SupportedCity)}
-            className="h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-3 text-[14px] text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none cursor-pointer"
+            className="h-12 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-3.5 text-[15px] text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none cursor-pointer"
           >
             {CITIES.map((c) => (
               <option key={c} value={c}>
@@ -138,8 +138,8 @@ export function FullEstimatorForm({
           </select>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="est-area" className="text-[12px] font-medium text-[var(--ink-primary)]">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="est-area" className="text-[13.5px] font-medium text-[var(--ink-primary)]">
             Area (sq.ft.) <span className="text-[var(--semantic-err)]">*</span>
           </label>
           <input
@@ -153,34 +153,34 @@ export function FullEstimatorForm({
             placeholder="e.g. 950"
             aria-invalid={Boolean(errors.area_sqft)}
             aria-describedby={errors.area_sqft ? "est-area-error" : undefined}
-            className={`h-11 rounded-xl border bg-[var(--surface-pill)] px-3 text-[14px] text-[var(--ink-primary)] tabular-nums focus:outline-none ${
+            className={`h-12 rounded-xl border bg-[var(--surface-pill)] px-3.5 text-[15px] text-[var(--ink-primary)] tabular-nums focus:outline-none ${
               errors.area_sqft
                 ? "border-[var(--semantic-err)]"
                 : "border-[var(--border-subtle)] focus:border-[var(--ink-primary)]"
             }`}
           />
           {errors.area_sqft && (
-            <span id="est-area-error" role="alert" className="text-[11.5px] text-[var(--semantic-err)]">{errors.area_sqft}</span>
+            <span id="est-area-error" role="alert" className="text-[12px] text-[var(--semantic-err)]">{errors.area_sqft}</span>
           )}
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="est-area-type" className="text-[12px] font-medium text-[var(--ink-primary)]">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="est-area-type" className="text-[13.5px] font-medium text-[var(--ink-primary)]">
             Area Type <span className="text-[var(--semantic-err)]">*</span>
           </label>
           <select
             id="est-area-type"
             value={values.area_type}
             onChange={(e) => onChange("area_type", e.target.value as AreaType)}
-            className="h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-3 text-[14px] text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none cursor-pointer"
+            className="h-12 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-3.5 text-[15px] text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none cursor-pointer"
           >
             <option value="carpet">Carpet Area</option>
             <option value="super">Super Built-up Area</option>
           </select>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="est-bhk" className="text-[12px] font-medium text-[var(--ink-primary)]">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="est-bhk" className="text-[13.5px] font-medium text-[var(--ink-primary)]">
             BHK Configuration
           </label>
           <input
@@ -194,13 +194,13 @@ export function FullEstimatorForm({
             placeholder="0.5 = Studio, 2, 3…"
             aria-invalid={Boolean(errors.bhk)}
             aria-describedby={errors.bhk ? "est-bhk-error" : undefined}
-            className={`h-11 rounded-xl border bg-[var(--surface-pill)] px-3 text-[14px] text-[var(--ink-primary)] tabular-nums focus:outline-none ${
+            className={`h-12 rounded-xl border bg-[var(--surface-pill)] px-3.5 text-[15px] text-[var(--ink-primary)] tabular-nums focus:outline-none ${
               errors.bhk
                 ? "border-[var(--semantic-err)]"
                 : "border-[var(--border-subtle)] focus:border-[var(--ink-primary)]"
             }`}
           />
-          {errors.bhk && <span id="est-bhk-error" role="alert" className="text-[11.5px] text-[var(--semantic-err)]">{errors.bhk}</span>}
+          {errors.bhk && <span id="est-bhk-error" role="alert" className="text-[12px] text-[var(--semantic-err)]">{errors.bhk}</span>}
         </div>
       </div>
 
@@ -419,8 +419,8 @@ function OptionalNumeric({
   max: number;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[12px] font-medium text-[var(--ink-primary)]">
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-[13.5px] font-medium text-[var(--ink-primary)]">
         {label}
       </label>
       <input
@@ -434,13 +434,13 @@ function OptionalNumeric({
         placeholder={placeholder}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`h-10 rounded-xl border bg-[var(--surface-pill)] px-3 text-[13.5px] text-[var(--ink-primary)] tabular-nums focus:outline-none ${
+        className={`h-11 rounded-xl border bg-[var(--surface-pill)] px-3.5 text-[14.5px] text-[var(--ink-primary)] tabular-nums focus:outline-none ${
           error
             ? "border-[var(--semantic-err)]"
             : "border-[var(--border-subtle)] focus:border-[var(--ink-primary)]"
         }`}
       />
-      {error && <span id={`${id}-error`} role="alert" className="text-[11px] text-[var(--semantic-err)]">{error}</span>}
+      {error && <span id={`${id}-error`} role="alert" className="text-[12px] text-[var(--semantic-err)]">{error}</span>}
     </div>
   );
 }
@@ -459,15 +459,15 @@ function SelectField({
   onChange: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[12px] font-medium text-[var(--ink-primary)]">
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-[13.5px] font-medium text-[var(--ink-primary)]">
         {label}
       </label>
       <select
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-3 text-[13.5px] text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none cursor-pointer"
+        className="h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-3.5 text-[14.5px] text-[var(--ink-primary)] focus:border-[var(--ink-primary)] focus:outline-none cursor-pointer"
       >
         {options.map((opt) => (
           <option key={opt} value={opt}>
