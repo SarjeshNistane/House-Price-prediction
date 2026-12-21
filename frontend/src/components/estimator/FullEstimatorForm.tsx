@@ -152,6 +152,7 @@ export function FullEstimatorForm({
             onChange={(e) => onChange("area_sqft", e.target.value)}
             placeholder="e.g. 950"
             aria-invalid={Boolean(errors.area_sqft)}
+            aria-describedby={errors.area_sqft ? "est-area-error" : undefined}
             className={`h-11 rounded-xl border bg-[var(--surface-pill)] px-3 text-[14px] text-[var(--ink-primary)] tabular-nums focus:outline-none ${
               errors.area_sqft
                 ? "border-[var(--semantic-err)]"
@@ -159,7 +160,7 @@ export function FullEstimatorForm({
             }`}
           />
           {errors.area_sqft && (
-            <span className="text-[11.5px] text-[var(--semantic-err)]">{errors.area_sqft}</span>
+            <span id="est-area-error" role="alert" className="text-[11.5px] text-[var(--semantic-err)]">{errors.area_sqft}</span>
           )}
         </div>
 
@@ -192,13 +193,14 @@ export function FullEstimatorForm({
             onChange={(e) => onChange("bhk", e.target.value)}
             placeholder="0.5 = Studio, 2, 3…"
             aria-invalid={Boolean(errors.bhk)}
+            aria-describedby={errors.bhk ? "est-bhk-error" : undefined}
             className={`h-11 rounded-xl border bg-[var(--surface-pill)] px-3 text-[14px] text-[var(--ink-primary)] tabular-nums focus:outline-none ${
               errors.bhk
                 ? "border-[var(--semantic-err)]"
                 : "border-[var(--border-subtle)] focus:border-[var(--ink-primary)]"
             }`}
           />
-          {errors.bhk && <span className="text-[11.5px] text-[var(--semantic-err)]">{errors.bhk}</span>}
+          {errors.bhk && <span id="est-bhk-error" role="alert" className="text-[11.5px] text-[var(--semantic-err)]">{errors.bhk}</span>}
         </div>
       </div>
 
@@ -208,7 +210,8 @@ export function FullEstimatorForm({
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          className="inline-flex items-center gap-2 text-[13px] font-semibold text-[var(--ink-primary)] hover:text-[var(--ink-secondary)] cursor-pointer"
+          aria-controls="more-property-details"
+          className="inline-flex items-center gap-2 text-[13px] font-semibold text-[var(--ink-primary)] hover:text-[var(--ink-secondary)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-peach)] rounded-lg"
         >
           {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           <span>More property details (+12 specs)</span>
@@ -217,6 +220,7 @@ export function FullEstimatorForm({
         <AnimatePresence initial={false}>
           {expanded && (
             <motion.div
+              id="more-property-details"
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
@@ -318,7 +322,7 @@ export function FullEstimatorForm({
                   return (
                     <label
                       key={key}
-                      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer focus-within:ring-2 focus-within:ring-[var(--accent-peach)] focus-within:ring-offset-1 ${
                         checked
                           ? "border-[var(--surface-charcoal)] bg-[var(--surface-charcoal)] text-white"
                           : "border-[var(--border-subtle)] bg-[var(--surface-pill)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -429,13 +433,14 @@ function OptionalNumeric({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
         className={`h-10 rounded-xl border bg-[var(--surface-pill)] px-3 text-[13.5px] text-[var(--ink-primary)] tabular-nums focus:outline-none ${
           error
             ? "border-[var(--semantic-err)]"
             : "border-[var(--border-subtle)] focus:border-[var(--ink-primary)]"
         }`}
       />
-      {error && <span className="text-[11px] text-[var(--semantic-err)]">{error}</span>}
+      {error && <span id={`${id}-error`} role="alert" className="text-[11px] text-[var(--semantic-err)]">{error}</span>}
     </div>
   );
 }

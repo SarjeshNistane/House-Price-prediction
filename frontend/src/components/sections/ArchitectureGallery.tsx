@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { assetUrl } from "../../lib/assets";
+import { useDialogFocus } from "../../lib/useDialogFocus";
 
 const GALLERY_ITEMS = [
   {
@@ -29,6 +30,8 @@ const GALLERY_ITEMS = [
 export function ArchitectureGallery() {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(lightboxOpen, lightboxRef);
 
   const active = GALLERY_ITEMS[selectedIdx];
 
@@ -125,7 +128,9 @@ export function ArchitectureGallery() {
             onClick={() => setLightboxOpen(false)}
           >
             <div
-              className="relative max-w-5xl w-full"
+              ref={lightboxRef}
+              tabIndex={-1}
+              className="relative max-w-5xl w-full focus:outline-none"
               onClick={(e) => e.stopPropagation()}
             >
               <button

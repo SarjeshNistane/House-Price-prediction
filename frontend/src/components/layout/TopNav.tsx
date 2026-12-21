@@ -146,9 +146,10 @@ export function TopNav({
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-pill)] text-[var(--ink-primary)] cursor-pointer"
+          className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-pill)] text-[var(--ink-primary)] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-peach)]"
           aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileOpen}
+          aria-controls="mobile-nav-drawer"
         >
           {mobileOpen ? <X className="h-4.5 w-4.5" /> : <Menu className="h-4.5 w-4.5" />}
         </button>
@@ -156,7 +157,10 @@ export function TopNav({
 
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="absolute left-3 right-3 top-[68px] z-40 rounded-2xl border border-[var(--border-subtle)] bg-white p-3 shadow-[var(--shadow-float)] lg:hidden">
+        <div
+          id="mobile-nav-drawer"
+          className="absolute left-3 right-3 top-[68px] z-40 rounded-2xl border border-[var(--border-subtle)] bg-white p-3 shadow-[var(--shadow-float)] lg:hidden"
+        >
           <div className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
               const active = activeSection === item.id;

@@ -23,6 +23,7 @@ import {
   type ParsedCsvResult,
 } from "../../lib/csv";
 import { formatINR } from "../../lib/format";
+import { useDialogFocus } from "../../lib/useDialogFocus";
 
 interface BatchPredictionModalProps {
   open: boolean;
@@ -32,6 +33,8 @@ interface BatchPredictionModalProps {
 
 export function BatchPredictionModal({ open, onClose, apiOffline }: BatchPredictionModalProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(open, dialogRef);
   const [fileName, setFileName] = useState<string | null>(null);
   const [parsed, setParsed] = useState<ParsedCsvResult | null>(null);
   const [intervalLevel, setIntervalLevel] = useState<IntervalLevel>(90);
@@ -150,12 +153,14 @@ export function BatchPredictionModal({ open, onClose, apiOffline }: BatchPredict
           onClick={onClose}
         >
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             initial={{ opacity: 0, y: 14, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={{ duration: 0.22 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white shadow-[var(--shadow-float)]"
+            className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white shadow-[var(--shadow-float)] focus:outline-none"
           >
             {/* Header */}
             <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--surface-cream)] px-5 py-4 sm:px-6">
