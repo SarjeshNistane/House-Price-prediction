@@ -30,7 +30,7 @@ export function ResultsSection({
 }: ResultsSectionProps) {
   if (!isPredicting && !prediction && !predictionError) {
     return (
-      <section id="explain" className="rounded-[var(--radius-card)] border border-dashed border-[var(--border-subtle)] bg-[var(--surface-cream)]/60 p-8 text-center">
+      <section id="explain" className="scroll-mt-[84px] rounded-[var(--radius-card)] border border-dashed border-[var(--border-subtle)] bg-[var(--surface-cream)]/60 p-8 text-center">
         <h3 className="font-display text-[20px] font-semibold text-[var(--ink-primary)]">
           No Estimate Yet
         </h3>
@@ -47,7 +47,7 @@ export function ResultsSection({
       <section
         id="explain"
         role="alert"
-        className="flex items-start gap-3 rounded-[var(--radius-card)] border border-[var(--semantic-err)]/40 bg-[#FDF2F2] p-5 text-[13.5px] text-[#7A201D]"
+        className="scroll-mt-[84px] flex items-start gap-3 rounded-[var(--radius-card)] border border-[var(--semantic-err)]/40 bg-[#FDF2F2] p-5 text-[13.5px] text-[#7A201D]"
       >
         <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
         <div>
@@ -75,7 +75,7 @@ export function ResultsSection({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: "easeOut" }}
-      className="space-y-5"
+      className="scroll-mt-[84px] space-y-5"
       aria-live="polite"
     >
       {/* Headline Result Card */}

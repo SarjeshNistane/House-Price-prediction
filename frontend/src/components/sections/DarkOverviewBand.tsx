@@ -39,7 +39,8 @@ export function DarkOverviewBand({ metadata, performance }: DarkOverviewBandProp
     : 16;
 
   return (
-    <section className="relative overflow-hidden bg-[var(--surface-dark)] px-5 py-12 text-[var(--ink-on-dark)] sm:px-8 lg:px-12 lg:py-16">
+    <section className="relative overflow-hidden bg-[var(--surface-dark)] px-5 py-12 text-[var(--ink-on-dark)] sm:px-8 lg:px-10 lg:py-16">
+      <div className="mx-auto w-full max-w-[1440px]">
       {/* Giant low-contrast watermark heading (AMBER HOUSE motif) */}
       <div
         aria-hidden="true"
@@ -123,6 +124,7 @@ export function DarkOverviewBand({ metadata, performance }: DarkOverviewBandProp
             </figcaption>
           </figure>
         ))}
+      </div>
       </div>
     </section>
   );

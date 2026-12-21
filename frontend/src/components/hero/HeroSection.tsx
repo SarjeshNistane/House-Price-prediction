@@ -40,7 +40,7 @@ export function HeroSection({
   const isNagpur = selectedCity === "Nagpur";
 
   return (
-    <section id="estimate" className="px-2 pb-4 sm:px-4 lg:px-6 lg:pb-5">
+    <section id="estimate" className="scroll-mt-[84px] px-2 pb-4 sm:px-4 lg:px-6 lg:pb-5">
       {/* Immersive architectural hero frame */}
       <div className="relative overflow-hidden rounded-[var(--radius-hero)] bg-[#1d1c1a] min-h-[340px] sm:min-h-[460px] lg:min-h-[620px] xl:min-h-[680px]">
         <img

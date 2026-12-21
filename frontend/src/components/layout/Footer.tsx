@@ -9,7 +9,8 @@ export function Footer({ modelVersion }: FooterProps) {
   const docsUrl = API_CONFIG.docsUrl;
 
   return (
-    <footer className="bg-[var(--surface-dark)] px-5 py-12 text-[var(--ink-on-dark)] sm:px-8 lg:px-12">
+    <footer className="bg-[var(--surface-dark)] px-5 py-12 text-[var(--ink-on-dark)] sm:px-8 lg:px-10">
+      <div className="mx-auto w-full max-w-[1440px]">
       <div className="grid gap-8 border-b border-white/10 pb-8 md:grid-cols-[1.35fr_1fr_1.15fr]">
         <div>
           <div className="font-display text-[25px] font-semibold tracking-[-0.02em]">
@@ -82,6 +83,7 @@ export function Footer({ modelVersion }: FooterProps) {
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-[var(--ink-on-dark-muted)]">
         <span>EstateIQ · Research &amp; Prototype Valuation Platform</span>
         <span>Bangalore · Pune · Mumbai · Nagpur</span>
+      </div>
       </div>
     </footer>
   );

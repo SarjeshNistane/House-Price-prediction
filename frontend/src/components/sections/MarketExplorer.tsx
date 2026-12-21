@@ -46,8 +46,9 @@ export function MarketExplorer({
   return (
     <section
       id="markets"
-      className="bg-[var(--surface-cream)] px-5 py-12 sm:px-8 lg:px-12 lg:py-16"
+      className="scroll-mt-[84px] bg-[var(--surface-cream)] px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
     >
+      <div className="mx-auto w-full max-w-[1440px]">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
         <div>
           <span className="text-[12px] font-medium uppercase tracking-[0.09em] text-[var(--ink-muted)]">
@@ -236,6 +237,7 @@ export function MarketExplorer({
           )}
         </>
       )}
+      </div>
     </section>
   );
 }

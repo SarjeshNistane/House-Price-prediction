@@ -47,7 +47,8 @@ export function ArchitectureGallery() {
   }, [lightboxOpen]);
 
   return (
-    <section className="bg-white px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
+    <section className="bg-white px-5 py-12 sm:px-8 lg:px-10 lg:py-16">
+      <div className="mx-auto w-full max-w-[1440px]">
       {/* Wide architectural banner with giant watermark GALLERY (AMBER HOUSE motif) */}
       <button
         type="button"
@@ -176,6 +177,7 @@ export function ArchitectureGallery() {
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </section>
   );
 }

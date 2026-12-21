@@ -84,6 +84,27 @@ export function App() {
   const activeAbortRef = useRef<AbortController | null>(null);
   const lastSubmittedRef = useRef<PropertyInput | null>(null);
 
+  // Scroll-spy: keep the active pill in the sticky TopNav synchronized with visible section
+  useEffect(() => {
+    const ids = ["estimate", "explain", "markets", "performance", "methodology"];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-90px 0px -45% 0px", threshold: [0.15, 0.35, 0.6] }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     if (!API_CONFIG.isConfigured) {
       setApiOffline(true);
@@ -365,7 +386,7 @@ export function App() {
           )}
 
           {/* WARM LINEN BAND — Full 16-Feature Estimator + Live Conformal & SHAP Results */}
-          <div id="estimator" className="space-y-6 bg-[var(--surface-cream)] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+          <div id="estimator" className="scroll-mt-[84px] space-y-6 bg-[var(--surface-cream)] px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
             <FullEstimatorForm
               values={formValues}
               onChange={updateField}
@@ -381,7 +402,7 @@ export function App() {
               onSubmit={handleSubmit}
             />
 
-            <div className="mx-auto w-full max-w-[1380px]">
+            <div className="mx-auto w-full max-w-[1440px]">
               <ResultsSection
                 prediction={prediction}
                 predictionError={predictionError}

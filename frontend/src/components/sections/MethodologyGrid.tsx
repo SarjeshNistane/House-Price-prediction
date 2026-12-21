@@ -66,8 +66,9 @@ export function MethodologyGrid({ metadata }: MethodologyGridProps) {
   return (
     <section
       id="methodology"
-      className="relative overflow-hidden bg-[var(--surface-cream)] px-5 py-12 sm:px-8 lg:px-12 lg:py-16"
+      className="scroll-mt-[84px] relative overflow-hidden bg-[var(--surface-cream)] px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
     >
+      <div className="mx-auto w-full max-w-[1440px]">
       {/* Subtle watermark heading (AMBER HOUSE SPECIFICATION motif) */}
       <div
         aria-hidden="true"
@@ -128,6 +129,7 @@ export function MethodologyGrid({ metadata }: MethodologyGridProps) {
         {PANELS.slice(3, 6).map((p) => (
           <TaupeCard key={p.num} panel={p} />
         ))}
+      </div>
       </div>
     </section>
   );

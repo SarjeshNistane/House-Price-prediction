@@ -43,22 +43,23 @@ export function PerformanceTabs({
   return (
     <section
       id="performance"
-      className="bg-white px-4 py-14 sm:px-6 lg:px-10 lg:py-20"
+      className="scroll-mt-[84px] bg-white px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
     >
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-6">
+      <div className="mx-auto w-full max-w-[1440px]">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
         <div>
-          <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+          <span className="text-[12px] font-medium uppercase tracking-[0.09em] text-[var(--ink-muted)]">
             Verified Evaluation &amp; Validation
           </span>
-          <h2 className="mt-1 font-display text-[clamp(1.8rem,3.2vw,2.6rem)] font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
+          <h2 className="mt-1 font-display text-[clamp(1.9rem,3.2vw,2.75rem)] font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
             Model Performance Dashboard
           </h2>
-          <p className="mt-1.5 max-w-2xl text-[13.5px] text-[var(--ink-secondary)]">
+          <p className="mt-1.5 max-w-3xl text-[14.5px] leading-relaxed text-[var(--ink-secondary)]">
             {performance?.note ??
               "Development CV results, independent test metrics (Task 05 v1.0.0), and split-conformal coverage (Task 06 v1.0.0-conformal) are kept strictly distinct."}
           </p>
         </div>
-        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-cream)] px-3.5 py-1.5 text-[11.5px] font-medium text-[var(--ink-secondary)]">
+        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-cream)] px-4 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)]">
           Source: GET /models/performance
         </span>
       </div>
@@ -123,6 +124,7 @@ export function PerformanceTabs({
         ) : (
           <DevelopmentCvTab performance={performance} />
         )}
+      </div>
       </div>
     </section>
   );
@@ -540,12 +542,12 @@ function DevelopmentCvTab({ performance }: { performance: PerformanceResponse })
 
 function KpiCard({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-cream)]/60 p-4">
-      <div className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--ink-muted)]">{label}</div>
-      <div className="mt-1 font-condensed text-[28px] font-bold leading-none text-[var(--ink-primary)] tabular-nums">
+    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-cream)]/60 p-5">
+      <div className="text-[12px] font-medium uppercase tracking-[0.05em] text-[var(--ink-muted)]">{label}</div>
+      <div className="mt-1.5 font-condensed text-[34px] font-bold leading-none text-[var(--ink-primary)] tabular-nums">
         {value}
       </div>
-      <div className="mt-1 text-[11px] text-[var(--ink-secondary)] tabular-nums">{sub}</div>
+      <div className="mt-1.5 text-[12.5px] text-[var(--ink-secondary)] tabular-nums">{sub}</div>
     </div>
   );
 }

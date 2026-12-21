@@ -89,7 +89,7 @@ export function FullEstimatorForm({
         onSubmit();
       }}
       noValidate
-      className="mx-auto w-full max-w-[1380px] rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-6 sm:p-8 lg:p-9"
+      className="mx-auto w-full max-w-[1440px] rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-6 sm:p-8 lg:p-9"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-5">
         <div>
