@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle, ArrowRight, Building2, Layers, Maximize2 } from "lucide-react";
 import type { AreaType, MarketCitySummary, SupportedCity } from "../../types/api";
@@ -57,11 +58,11 @@ export function HeroSection({
         />
 
         {/* Top-center translucent city selector pills (Mansionify motif) */}
-        <div className="relative z-10 flex flex-col items-center pt-5 sm:pt-7 px-4">
+        <div className="relative z-10 flex flex-col items-center pt-5 sm:pt-7 px-3 sm:px-4">
           <div
             role="tablist"
             aria-label="Target Indian city"
-            className="flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-white/25 bg-black/25 p-1 backdrop-blur-md"
+            className="flex items-center justify-center gap-0.5 sm:gap-1.5 rounded-full border border-white/25 bg-black/25 p-1 backdrop-blur-md max-w-full overflow-x-auto"
           >
             {cities.map((city) => {
               const active = city === selectedCity;
@@ -72,7 +73,7 @@ export function HeroSection({
                   aria-selected={active}
                   type="button"
                   onClick={() => onSelectCity(city)}
-                  className={`rounded-full px-3.5 py-1.5 text-[12.5px] font-medium transition-all cursor-pointer ${
+                  className={`whitespace-nowrap shrink-0 rounded-full px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-[12.5px] font-medium transition-all cursor-pointer ${
                     active
                       ? "bg-white text-[var(--ink-primary)] shadow-sm"
                       : "text-white/90 hover:bg-white/15"
@@ -214,6 +215,7 @@ function EstimatorEntryCardContent({
   onChangeBhk,
   onEstimateClick,
 }: EstimatorContentProps) {
+  const uid = useId();
   return (
     <div>
       <div className="flex items-start justify-between gap-2">
@@ -228,13 +230,18 @@ function EstimatorEntryCardContent({
       </div>
 
       {/* Compact inline inputs matching Reference 1 chips */}
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        <label className="flex flex-col gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-2.5 py-2">
+      <div className="mt-4 grid grid-cols-1 min-[420px]:grid-cols-3 gap-2">
+        <label
+          htmlFor={`${uid}-area`}
+          className="flex flex-col gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-2.5 py-2"
+        >
           <span className="flex items-center gap-1 text-[10.5px] font-medium uppercase tracking-[0.04em] text-[var(--ink-muted)]">
             <Maximize2 className="h-3 w-3" aria-hidden="true" />
             Area (sqft)
           </span>
           <input
+            id={`${uid}-area`}
+            name="quick_area_sqft"
             type="number"
             min={100}
             max={50000}
@@ -246,12 +253,17 @@ function EstimatorEntryCardContent({
           />
         </label>
 
-        <label className="flex flex-col gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-2.5 py-2">
+        <label
+          htmlFor={`${uid}-area-type`}
+          className="flex flex-col gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-2.5 py-2"
+        >
           <span className="flex items-center gap-1 text-[10.5px] font-medium uppercase tracking-[0.04em] text-[var(--ink-muted)]">
             <Layers className="h-3 w-3" aria-hidden="true" />
             Area Type
           </span>
           <select
+            id={`${uid}-area-type`}
+            name="quick_area_type"
             value={areaType}
             onChange={(e) => onChangeAreaType(e.target.value as AreaType)}
             className="w-full bg-transparent text-[13.5px] font-semibold text-[var(--ink-primary)] focus:outline-none cursor-pointer"
@@ -262,12 +274,17 @@ function EstimatorEntryCardContent({
           </select>
         </label>
 
-        <label className="flex flex-col gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-2.5 py-2">
+        <label
+          htmlFor={`${uid}-bhk`}
+          className="flex flex-col gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-pill)] px-2.5 py-2"
+        >
           <span className="flex items-center gap-1 text-[10.5px] font-medium uppercase tracking-[0.04em] text-[var(--ink-muted)]">
             <Building2 className="h-3 w-3" aria-hidden="true" />
             BHK
           </span>
           <select
+            id={`${uid}-bhk`}
+            name="quick_bhk"
             value={bhk}
             onChange={(e) => onChangeBhk(e.target.value)}
             className="w-full bg-transparent text-[13.5px] font-semibold text-[var(--ink-primary)] focus:outline-none cursor-pointer"
