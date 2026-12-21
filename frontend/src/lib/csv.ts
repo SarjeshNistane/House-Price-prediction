@@ -1,11 +1,14 @@
-/** Reliable RFC-4180 CSV parser, 16-feature validator & formula-safe CSV exporter. */
+/** Hardened RFC-4180 CSV parser, strict header/row validator & formula-safe CSV exporter. */
 
-import type { BatchPredictionResponse, PropertyInput, SupportedCity } from "../types/api";
+import type { BatchPredictionResponse, PropertyInput } from "../types/api";
+import {
+  ALLOWED_BATCH_HEADERS,
+  REQUIRED_BATCH_HEADERS,
+  validatePropertyFields,
+} from "./validation.ts";
 
 export const MAX_BATCH_RECORDS = 200;
 export const MAX_CSV_FILE_BYTES = 2 * 1024 * 1024; // 2 MB
-
-const SUPPORTED_CITIES: SupportedCity[] = ["Bangalore", "Pune", "Mumbai", "Nagpur"];
 
 export interface ParsedBatchRow {
   rowNumber: number;
@@ -23,13 +26,18 @@ export interface ParsedCsvResult {
   fatalError: string | null;
 }
 
-/** Full RFC-4180 state-machine CSV parser supporting quotes, commas, escaped quotes & newlines. */
+/**
+ * Strict RFC-4180 state-machine CSV parser.
+ * Rejects unclosed quotes, illegal quotes inside unquoted fields, and trailing
+ * characters after closing quotes.
+ */
 export function parseCsvMatrix(text: string): string[][] {
   const clean = text.replace(/^\uFEFF/, ""); // strip UTF-8 BOM
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
   let inQuotes = false;
+  let justClosedQuote = false;
 
   for (let i = 0; i < clean.length; i++) {
     const ch = clean[i];
@@ -41,10 +49,35 @@ export function parseCsvMatrix(text: string): string[][] {
         i++;
       } else if (ch === '"') {
         inQuotes = false;
+        justClosedQuote = true;
       } else {
         field += ch;
       }
+    } else if (justClosedQuote) {
+      if (ch === ",") {
+        row.push(field);
+        field = "";
+        justClosedQuote = false;
+      } else if (ch === "\r" && next === "\n") {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+        justClosedQuote = false;
+        i++;
+      } else if (ch === "\n" || ch === "\r") {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+        justClosedQuote = false;
+      } else {
+        throw new Error(`Malformed CSV: unexpected character '${ch}' after closing quote.`);
+      }
     } else if (ch === '"') {
+      if (field.length > 0) {
+        throw new Error("Malformed CSV: unexpected quote inside unquoted field.");
+      }
       inQuotes = true;
     } else if (ch === ",") {
       row.push(field);
@@ -69,28 +102,13 @@ export function parseCsvMatrix(text: string): string[][] {
     throw new Error("Malformed CSV: unclosed quotation mark detected.");
   }
 
-  if (field.length > 0 || row.length > 0) {
+  if (field.length > 0 || row.length > 0 || justClosedQuote) {
     row.push(field);
     rows.push(row);
   }
 
-  // Drop completely empty trailing lines
+  // Drop completely empty trailing/blank lines
   return rows.filter((r) => r.some((cell) => cell.trim().length > 0));
-}
-
-function parseBool(raw: string | undefined): boolean | null {
-  if (raw == null || raw.trim() === "") return false;
-  const v = raw.trim().toLowerCase();
-  if (["true", "1", "yes", "y"].includes(v)) return true;
-  if (["false", "0", "no", "n"].includes(v)) return false;
-  return null;
-}
-
-function parseOptNum(raw: string | undefined): { value: number | null; invalid: boolean } {
-  if (raw == null || raw.trim() === "") return { value: null, invalid: false };
-  const n = Number(raw.trim());
-  if (!Number.isFinite(n)) return { value: null, invalid: true };
-  return { value: n, invalid: false };
 }
 
 export function parseAndValidateBatchCsv(text: string): ParsedCsvResult {
@@ -131,16 +149,48 @@ export function parseAndValidateBatchCsv(text: string): ParsedCsvResult {
   }
 
   const headers = matrix[0].map((h) => h.trim().toLowerCase());
-  const required = ["city", "area_sqft", "area_type"];
-  const missingReq = required.filter((req) => !headers.includes(req));
+
+  // Reject duplicate normalized headers
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  for (const h of headers) {
+    if (seen.has(h)) duplicates.add(h);
+    seen.add(h);
+  }
+  if (duplicates.size > 0) {
+    return {
+      rows: [],
+      totalRows: 0,
+      validCount: 0,
+      invalidCount: 0,
+      missingRequiredHeaders: [],
+      fatalError: `Duplicate CSV header(s) after normalization: ${[...duplicates].join(", ")}.`,
+    };
+  }
+
+  // Report ALL missing required headers together
+  const missingReq = REQUIRED_BATCH_HEADERS.filter((req) => !headers.includes(req));
   if (missingReq.length > 0) {
     return {
       rows: [],
       totalRows: 0,
       validCount: 0,
       invalidCount: 0,
-      missingRequiredHeaders: missingReq,
+      missingRequiredHeaders: [...missingReq],
       fatalError: `Missing required CSV column(s): ${missingReq.join(", ")}.`,
+    };
+  }
+
+  // Reject unknown/unsupported headers instead of silently ignoring them
+  const unknownHeaders = headers.filter((h) => !ALLOWED_BATCH_HEADERS.has(h));
+  if (unknownHeaders.length > 0) {
+    return {
+      rows: [],
+      totalRows: 0,
+      validCount: 0,
+      invalidCount: 0,
+      missingRequiredHeaders: [],
+      fatalError: `Unsupported CSV column(s): ${unknownHeaders.join(", ")}. File must match the 16-feature EstateIQ schema.`,
     };
   }
 
@@ -160,89 +210,46 @@ export function parseAndValidateBatchCsv(text: string): ParsedCsvResult {
   let validCount = 0;
 
   dataRows.forEach((cells, idx) => {
+    const rowNumber = idx + 1;
     const raw: Record<string, string> = {};
     headers.forEach((h, cIdx) => {
       raw[h] = (cells[cIdx] ?? "").trim();
     });
 
-    const errors: string[] = [];
-
-    const cityRaw = raw.city ?? "";
-    const cityNorm = cityRaw.charAt(0).toUpperCase() + cityRaw.slice(1).toLowerCase();
-    const cityValid = SUPPORTED_CITIES.includes(cityNorm as SupportedCity);
-    if (!cityValid) errors.push(`Unsupported city '${cityRaw}'`);
-
-    const areaTypeRaw = (raw.area_type ?? "").toLowerCase();
-    const areaTypeValid = areaTypeRaw === "carpet" || areaTypeRaw === "super";
-    if (!areaTypeValid) errors.push(`Invalid area_type '${raw.area_type ?? ""}'`);
-
-    const areaNum = parseOptNum(raw.area_sqft);
-    if (areaNum.invalid || areaNum.value === null || areaNum.value <= 0 || areaNum.value > 100000) {
-      errors.push("area_sqft must be between 1 and 100,000");
-    }
-
-    const bhk = parseOptNum(raw.bhk);
-    if (bhk.invalid || (bhk.value !== null && (bhk.value <= 0 || bhk.value > 20))) {
-      errors.push("bhk must be between 0.5 and 20");
-    }
-    const bath = parseOptNum(raw.bathroom_num);
-    if (bath.invalid || (bath.value !== null && (bath.value < 0 || bath.value > 20))) {
-      errors.push("bathroom_num must be 0–20");
-    }
-    const balc = parseOptNum(raw.balcony_num);
-    if (balc.invalid || (balc.value !== null && (balc.value < 0 || balc.value > 20))) {
-      errors.push("balcony_num must be 0–20");
-    }
-    const fl = parseOptNum(raw.floor_num);
-    if (fl.invalid || (fl.value !== null && (fl.value < -5 || fl.value > 150))) {
-      errors.push("floor_num must be -5 to 150");
-    }
-    const totFl = parseOptNum(raw.total_floors);
-    if (totFl.invalid || (totFl.value !== null && (totFl.value < 1 || totFl.value > 150))) {
-      errors.push("total_floors must be 1–150");
-    }
-    if (fl.value !== null && totFl.value !== null && fl.value > totFl.value) {
-      errors.push("floor_num cannot exceed total_floors");
-    }
-    const park = parseOptNum(raw.parking_covered);
-    if (park.invalid || (park.value !== null && (park.value < 0 || park.value > 10))) {
-      errors.push("parking_covered must be 0–10");
-    }
-
-    const ovPark = parseBool(raw.overlooking_park);
-    const ovPool = parseBool(raw.overlooking_pool);
-    const ovRoad = parseBool(raw.overlooking_main_road);
-    if (ovPark === null || ovPool === null || ovRoad === null) {
-      errors.push("overlooking flags must be true/false/1/0/yes/no");
-    }
-
-    if (errors.length === 0 && areaNum.value !== null && ovPark !== null && ovPool !== null && ovRoad !== null) {
-      validCount++;
+    if (cells.length !== headers.length) {
       parsedRows.push({
-        rowNumber: idx + 1,
+        rowNumber,
         raw,
-        property: {
-          city: cityNorm as SupportedCity,
-          area_type: areaTypeRaw as "carpet" | "super",
-          area_sqft: areaNum.value,
-          bhk: bhk.value,
-          bathroom_num: bath.value,
-          balcony_num: balc.value,
-          floor_num: fl.value,
-          total_floors: totFl.value,
-          parking_covered: park.value,
-          furnishing: raw.furnishing || "Unknown",
-          transaction: raw.transaction || "Unknown",
-          facing: raw.facing || "Unknown",
-          ownership: raw.ownership || "Unknown",
-          overlooking_park: ovPark,
-          overlooking_pool: ovPool,
-          overlooking_main_road: ovRoad,
-        },
-        errors: [],
+        property: null,
+        errors: [`Column count mismatch: expected ${headers.length}, got ${cells.length}`],
       });
+      return;
+    }
+
+    const res = validatePropertyFields({
+      city: raw.city ?? "",
+      area_sqft: raw.area_sqft ?? "",
+      area_type: raw.area_type ?? "",
+      bhk: raw.bhk,
+      bathroom_num: raw.bathroom_num,
+      balcony_num: raw.balcony_num,
+      floor_num: raw.floor_num,
+      total_floors: raw.total_floors,
+      parking_covered: raw.parking_covered,
+      furnishing: raw.furnishing,
+      transaction: raw.transaction,
+      facing: raw.facing,
+      ownership: raw.ownership,
+      overlooking_park: raw.overlooking_park,
+      overlooking_pool: raw.overlooking_pool,
+      overlooking_main_road: raw.overlooking_main_road,
+    });
+
+    if (res.ok && res.property) {
+      validCount++;
+      parsedRows.push({ rowNumber, raw, property: res.property, errors: [] });
     } else {
-      parsedRows.push({ rowNumber: idx + 1, raw, property: null, errors });
+      parsedRows.push({ rowNumber, raw, property: null, errors: res.errors });
     }
   });
 
@@ -256,10 +263,18 @@ export function parseAndValidateBatchCsv(text: string): ParsedCsvResult {
   };
 }
 
-/** Escape CSV cell and neutralize spreadsheet formula injection (=, +, -, @, \t, \r). */
+/**
+ * Safe CSV cell serializer with spreadsheet formula-injection neutralization.
+ * Preserves genuine JS numbers untouched; neutralizes strings beginning with
+ * optional whitespace/control chars followed by '=', '+', '-', or '@'.
+ */
 export function escapeCsvCell(value: unknown): string {
-  const s = value === null || value === undefined ? "" : String(value);
-  const neutralized = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+  if (value === null || value === undefined) return "";
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return String(value);
+  }
+  const s = String(value);
+  const neutralized = /^[\s\u0000-\u001F]*[=+\-@]/.test(s) ? `'${s}` : s;
   if (/[",\n\r]/.test(neutralized)) {
     return `"${neutralized.replace(/"/g, '""')}"`;
   }

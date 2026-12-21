@@ -88,9 +88,21 @@ export function BatchPredictionModal({ open, onClose, apiOffline }: BatchPredict
       });
       return;
     }
-    const text = await file.text();
-    setFileName(file.name);
-    setParsed(parseAndValidateBatchCsv(text));
+    try {
+      const text = await file.text();
+      setFileName(file.name);
+      setParsed(parseAndValidateBatchCsv(text));
+    } catch {
+      setFileName(file.name);
+      setParsed({
+        rows: [],
+        totalRows: 0,
+        validCount: 0,
+        invalidCount: 0,
+        missingRequiredHeaders: [],
+        fatalError: "Unable to read the selected file. Please try uploading again.",
+      });
+    }
   };
 
   const downloadTextFile = (content: string, name: string) => {

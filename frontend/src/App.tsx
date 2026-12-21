@@ -17,6 +17,7 @@ import { ArchitectureGallery } from "./components/sections/ArchitectureGallery";
 import { Footer } from "./components/layout/Footer";
 import { BatchPredictionModal } from "./components/modals/BatchPredictionModal";
 import { API_CONFIG, estateApi } from "./lib/api";
+import { validatePropertyFields } from "./lib/validation";
 import type {
   ExplanationResponse,
   HealthResponse,
@@ -49,13 +50,6 @@ const INITIAL_FORM: EstimatorFormValues = {
   overlooking_pool: false,
   overlooking_main_road: false,
 };
-
-function parseOptionalNumber(raw: string): number | null {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  const num = Number(trimmed);
-  return Number.isFinite(num) ? num : NaN;
-}
 
 export function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
@@ -208,72 +202,11 @@ export function App() {
   };
 
   const validateForm = (v: EstimatorFormValues): { ok: boolean; errors: EstimatorFormErrors; payload?: PropertyInput } => {
-    const errs: EstimatorFormErrors = {};
-    const area = Number(v.area_sqft);
-    if (!v.area_sqft.trim() || !Number.isFinite(area) || area <= 0 || area > 100000) {
-      errs.area_sqft = "Enter a valid area between 1 and 100,000 sq.ft.";
+    const res = validatePropertyFields(v);
+    if (!res.ok || !res.property) {
+      return { ok: false, errors: res.fieldErrors as EstimatorFormErrors };
     }
-
-    const bhk = parseOptionalNumber(v.bhk);
-    if (bhk !== null && (Number.isNaN(bhk) || bhk <= 0 || bhk > 20)) {
-      errs.bhk = "BHK must be between 0.5 and 20.";
-    }
-
-    const bath = parseOptionalNumber(v.bathroom_num);
-    if (bath !== null && (Number.isNaN(bath) || bath < 0 || bath > 20)) {
-      errs.bathroom_num = "Must be 0–20.";
-    }
-
-    const balc = parseOptionalNumber(v.balcony_num);
-    if (balc !== null && (Number.isNaN(balc) || balc < 0 || balc > 20)) {
-      errs.balcony_num = "Must be 0–20.";
-    }
-
-    const fl = parseOptionalNumber(v.floor_num);
-    if (fl !== null && (Number.isNaN(fl) || fl < -5 || fl > 150)) {
-      errs.floor_num = "Must be -5 to 150.";
-    }
-
-    const totFl = parseOptionalNumber(v.total_floors);
-    if (totFl !== null && (Number.isNaN(totFl) || totFl < 1 || totFl > 150)) {
-      errs.total_floors = "Must be 1 to 150.";
-    }
-
-    if (fl !== null && totFl !== null && !Number.isNaN(fl) && !Number.isNaN(totFl) && fl > totFl) {
-      errs.floor_num = "Floor cannot exceed total floors.";
-    }
-
-    const park = parseOptionalNumber(v.parking_covered);
-    if (park !== null && (Number.isNaN(park) || park < 0 || park > 10)) {
-      errs.parking_covered = "Must be 0–10.";
-    }
-
-    if (Object.keys(errs).length > 0) {
-      return { ok: false, errors: errs };
-    }
-
-    return {
-      ok: true,
-      errors: {},
-      payload: {
-        city: v.city,
-        area_type: v.area_type,
-        area_sqft: area,
-        bhk,
-        bathroom_num: bath,
-        balcony_num: balc,
-        floor_num: fl,
-        total_floors: totFl,
-        parking_covered: park,
-        furnishing: v.furnishing,
-        transaction: v.transaction,
-        facing: v.facing,
-        ownership: v.ownership,
-        overlooking_park: v.overlooking_park,
-        overlooking_pool: v.overlooking_pool,
-        overlooking_main_road: v.overlooking_main_road,
-      },
-    };
+    return { ok: true, errors: {}, payload: res.property };
   };
 
   const handleSubmit = async () => {
