@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import logging
+import math
 
 from fastapi import FastAPI, Request, status
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 logger = logging.getLogger("estateiq")
@@ -26,7 +29,27 @@ class ExplanationError(RuntimeError):
     """Raised when SHAP explanation computation fails unexpectedly at runtime."""
 
 
+def _sanitize_non_finite(value):
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    if isinstance(value, dict):
+        return {k: _sanitize_non_finite(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_sanitize_non_finite(v) for v in value]
+    if isinstance(value, tuple):
+        return [_sanitize_non_finite(v) for v in value]
+    return value
+
+
 def register_exception_handlers(app: FastAPI) -> None:
+    @app.exception_handler(RequestValidationError)
+    async def request_validation_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
+        safe_errors = _sanitize_non_finite(jsonable_encoder(exc.errors(), custom_encoder={float: lambda v: str(v) if not math.isfinite(v) else v}))
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content={"detail": safe_errors},
+        )
+
     @app.exception_handler(ModelNotReadyError)
     async def model_not_ready_handler(_: Request, exc: ModelNotReadyError) -> JSONResponse:
         logger.error("Model not ready: %s", exc)

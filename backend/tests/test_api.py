@@ -218,6 +218,78 @@ class TestEstateIQAPI(unittest.TestCase):
         r_big = self.client.post("/predict/batch", json={"properties": too_many})
         self.assertEqual(r_big.status_code, 413)
 
+    def test_property_input_boundary_contracts(self):
+        from pydantic import ValidationError
+        from backend.app.schemas.property import PropertyInput
+
+        # 1. Valid BHK values (including 0.5 Studio)
+        for bhk_val in (0.5, 1.0, 1.5, 2.0, 20.0):
+            p = PropertyInput(**{**SAMPLE_PUNE, "bhk": bhk_val})
+            self.assertEqual(p.bhk, bhk_val)
+
+        # 2. BHK below minimum (0 and negative)
+        for bad_bhk in (0, -1):
+            with self.assertRaises(ValidationError):
+                PropertyInput(**{**SAMPLE_PUNE, "bhk": bad_bhk})
+
+        # 3. BHK above maximum
+        with self.assertRaises(ValidationError):
+            PropertyInput(**{**SAMPLE_PUNE, "bhk": 20.5})
+
+        # 4. Fractional BHK outside 0.5 step: backend currently enforces gt=0, le=20 only
+        p_frac = PropertyInput(**{**SAMPLE_PUNE, "bhk": 1.2})
+        self.assertEqual(p_frac.bhk, 1.2)
+
+        # 5. Optional null numerical fields accepted and remain None
+        null_prop = {
+            "city": "Pune",
+            "area_type": "carpet",
+            "area_sqft": 900,
+            "bhk": None,
+            "bathroom_num": None,
+            "balcony_num": None,
+            "floor_num": None,
+            "total_floors": None,
+            "parking_covered": None,
+        }
+        p_null = PropertyInput(**null_prop)
+        self.assertIsNone(p_null.bhk)
+        self.assertIsNone(p_null.parking_covered)
+
+        # 6. NaN and Infinity checks
+        # Note: verify exact current Pydantic v2 behavior on area_sqft/bhk
+        for bad_num in (float("nan"), float("inf"), float("-inf")):
+            r = self.client.post(
+                "/predict",
+                content=(
+                    '{"property":{"city":"Pune","area_type":"carpet","area_sqft":'
+                    + ("NaN" if bad_num != bad_num else ("Infinity" if bad_num > 0 else "-Infinity"))
+                    + "}}"
+                ),
+                headers={"Content-Type": "application/json"},
+            )
+            self.assertIn(r.status_code, (400, 422), f"Expected 4xx for {bad_num}, got {r.status_code}")
+
+        # 7. Floor greater than total floors
+        with self.assertRaises(ValidationError):
+            PropertyInput(**{**SAMPLE_PUNE, "floor_num": 15, "total_floors": 10})
+
+        # 8. Invalid categorical values (city, area_type)
+        with self.assertRaises(ValidationError):
+            PropertyInput(**{**SAMPLE_PUNE, "city": "Delhi"})
+        with self.assertRaises(ValidationError):
+            PropertyInput(**{**SAMPLE_PUNE, "area_type": "builtup"})
+
+        # 9. Invalid boolean representations
+        with self.assertRaises(ValidationError):
+            PropertyInput(**{**SAMPLE_PUNE, "overlooking_park": "maybe"})
+
+        # 10. Missing required fields
+        for req_key in ("city", "area_type", "area_sqft"):
+            missing = {k: v for k, v in SAMPLE_PUNE.items() if k != req_key}
+            with self.assertRaises(ValidationError):
+                PropertyInput(**missing)
+
     def test_performance_and_market_summary_endpoints(self):
         perf = self.client.get("/models/performance")
         self.assertEqual(perf.status_code, 200)
