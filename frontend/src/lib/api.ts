@@ -1,4 +1,4 @@
-/** Typed FastAPI client for EstateIQ. Uses VITE_API_BASE_URL or Vite /api dev proxy. */
+/** Typed FastAPI client for EstateIQ. Never falls back to /api in production builds. */
 
 import type {
   BatchPredictionResponse,
@@ -11,8 +11,12 @@ import type {
   PredictionResponse,
   PropertyInput,
 } from "../types/api";
+import { resolveApiConfig, UNCONFIGURED_API_MESSAGE } from "./apiConfig";
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") || "/api";
+export const API_CONFIG = resolveApiConfig({
+  isDev: import.meta.env.DEV,
+  rawBaseUrl: import.meta.env.VITE_API_BASE_URL as string | undefined,
+});
 
 export class ApiError extends Error {
   status: number;
@@ -24,7 +28,12 @@ export class ApiError extends Error {
 }
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE_URL}${path}`, {
+  if (!API_CONFIG.isConfigured || !API_CONFIG.baseUrl) {
+    throw new ApiError(0, API_CONFIG.errorMessage ?? UNCONFIGURED_API_MESSAGE);
+  }
+
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  const res = await fetch(`${API_CONFIG.baseUrl}${cleanPath}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -35,7 +44,10 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     let msg = `Request failed (${res.status})`;
     try {
-      const body = (await res.json()) as { message?: string; detail?: string | Array<{ msg?: string }> };
+      const body = (await res.json()) as {
+        message?: string;
+        detail?: string | Array<{ msg?: string }>;
+      };
       if (typeof body.message === "string") msg = body.message;
       else if (typeof body.detail === "string") msg = body.detail;
       else if (Array.isArray(body.detail) && body.detail[0]?.msg) msg = body.detail[0].msg;

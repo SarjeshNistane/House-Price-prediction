@@ -1,12 +1,12 @@
 import { ExternalLink } from "lucide-react";
+import { API_CONFIG } from "../../lib/api";
 
 interface FooterProps {
   modelVersion?: string | null;
 }
 
 export function Footer({ modelVersion }: FooterProps) {
-  const apiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") || "/api";
-  const docsUrl = `${apiBase}/docs`;
+  const docsUrl = API_CONFIG.docsUrl;
 
   return (
     <footer className="bg-[var(--surface-dark)] px-4 py-12 text-[var(--ink-on-dark)] sm:px-6 lg:px-10">
@@ -36,15 +36,21 @@ export function Footer({ modelVersion }: FooterProps) {
               </span>
             </li>
             <li>
-              <a
-                href={docsUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-[var(--accent-peach)] transition-colors"
-              >
-                <span>FastAPI Swagger Docs</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              {docsUrl ? (
+                <a
+                  href={docsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-[var(--accent-peach)] transition-colors"
+                >
+                  <span>FastAPI Swagger Docs</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <span className="text-[var(--ink-on-dark-muted)]">
+                  FastAPI Swagger Docs (backend not configured)
+                </span>
+              )}
             </li>
             <li>
               <a

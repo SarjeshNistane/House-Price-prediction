@@ -16,7 +16,7 @@ import { MethodologyGrid } from "./components/sections/MethodologyGrid";
 import { ArchitectureGallery } from "./components/sections/ArchitectureGallery";
 import { Footer } from "./components/layout/Footer";
 import { BatchPredictionModal } from "./components/modals/BatchPredictionModal";
-import { estateApi } from "./lib/api";
+import { API_CONFIG, estateApi } from "./lib/api";
 import type {
   ExplanationResponse,
   HealthResponse,
@@ -62,7 +62,8 @@ export function App() {
   const [metadata, setMetadata] = useState<MetadataResponse | null>(null);
   const [market, setMarket] = useState<MarketSummaryResponse | null>(null);
   const [performance, setPerformance] = useState<PerformanceResponse | null>(null);
-  const [apiOffline, setApiOffline] = useState(false);
+  const [apiOffline, setApiOffline] = useState(!API_CONFIG.isConfigured);
+  const apiConfigError = API_CONFIG.errorMessage;
 
   const [activeSection, setActiveSection] = useState("estimate");
   const [formValues, setFormValues] = useState<EstimatorFormValues>(INITIAL_FORM);
@@ -81,6 +82,10 @@ export function App() {
   const requestCounterRef = useRef(0);
 
   useEffect(() => {
+    if (!API_CONFIG.isConfigured) {
+      setApiOffline(true);
+      return;
+    }
     let cancelled = false;
     async function loadInitial() {
       try {
@@ -268,6 +273,15 @@ export function App() {
               document.getElementById("estimator")?.scrollIntoView({ behavior: "smooth" })
             }
           />
+
+          {apiConfigError && (
+            <div
+              role="alert"
+              className="mx-3 mt-2 mb-3 rounded-xl border border-[var(--semantic-warn)]/45 bg-[#FDF4EA] px-4 py-3 text-[13px] text-[#743F0E] sm:mx-6"
+            >
+              {apiConfigError}
+            </div>
+          )}
 
           {stageNotice && (
             <div
