@@ -1,0 +1,409 @@
+{
+  "model_name": "HistGradientBoostingRegressor (Split Conformal Candidate)",
+  "model_version": "1.0.0-conformal",
+  "lineage": "Separate fit on 80% group-aware subset of Task 04 dev partition; original models/final/estateiq_v1_model.joblib untouched.",
+  "hyperparameters": {
+    "max_iter": 500,
+    "learning_rate": 0.03,
+    "max_depth": 8,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 15,
+    "l2_regularization": 1.0,
+    "loss": "squared_error"
+  },
+  "calibration_method": "group_aware_split_conformal_max_residual",
+  "conformity_score": "max(|actual_log - pred_log|) per near-duplicate group",
+  "prediction_scale": "log1p_amount_inr (inverted via np.expm1, lower bound clamped >= 0)",
+  "fit_rows": 4046,
+  "fit_groups": 3890,
+  "cal_rows": 1006,
+  "cal_groups": 974,
+  "cal_city_counts": {
+    "Bangalore": 462,
+    "Pune": 348,
+    "Mumbai": 143,
+    "Nagpur": 53
+  },
+  "nominal_coverage_levels": [
+    0.8,
+    0.9,
+    0.95
+  ],
+  "quantiles_log_group_max": {
+    "80": 0.40610571000201645,
+    "90": 0.5504613013599613,
+    "95": 0.6879819081898688
+  },
+  "quantiles_log_row_ref": {
+    "80": 0.40075346234976905,
+    "90": 0.5411878712315907,
+    "95": 0.68226751368762
+  },
+  "shap_version": "0.49.1",
+  "sklearn_version": "1.7.2",
+  "extrapolation_profile": {
+    "numeric_bounds": {
+      "area_sqft": {
+        "min": 100.0,
+        "max": 40000.0,
+        "p01": 350.0,
+        "p99": 4279.15000000001
+      },
+      "bhk": {
+        "min": 0.5,
+        "max": 11.0,
+        "p01": 1.0,
+        "p99": 5.0
+      },
+      "bathroom_num": {
+        "min": 1.0,
+        "max": 11.0,
+        "p01": 1.0,
+        "p99": 5.0
+      },
+      "balcony_num": {
+        "min": 1.0,
+        "max": 11.0,
+        "p01": 1.0,
+        "p99": 4.0
+      },
+      "floor_num": {
+        "min": -2.0,
+        "max": 60.0,
+        "p01": 0.0,
+        "p99": 27.0
+      },
+      "total_floors": {
+        "min": 1.0,
+        "max": 91.0,
+        "p01": 2.0,
+        "p99": 42.36000000000013
+      },
+      "parking_covered": {
+        "min": 1.0,
+        "max": 10.0,
+        "p01": 1.0,
+        "p99": 4.0
+      }
+    },
+    "known_categories": {
+      "city": [
+        "Bangalore",
+        "Mumbai",
+        "Nagpur",
+        "Pune"
+      ],
+      "area_type": [
+        "carpet",
+        "super"
+      ],
+      "furnishing": [
+        "Furnished",
+        "Semi-Furnished",
+        "Unfurnished",
+        "Unknown"
+      ],
+      "transaction": [
+        "New Property",
+        "Other",
+        "Resale",
+        "Unknown"
+      ],
+      "facing": [
+        "East",
+        "North",
+        "North-East",
+        "North-West",
+        "South",
+        "South-East",
+        "South-West",
+        "Unknown",
+        "West"
+      ],
+      "ownership": [
+        "Co-operative Society",
+        "Freehold",
+        "Leasehold",
+        "Power Of Attorney",
+        "Unknown"
+      ]
+    },
+    "known_city_area_bhk_combos": [
+      [
+        "Bangalore",
+        "carpet",
+        1.0
+      ],
+      [
+        "Bangalore",
+        "carpet",
+        2.0
+      ],
+      [
+        "Bangalore",
+        "carpet",
+        3.0
+      ],
+      [
+        "Bangalore",
+        "carpet",
+        4.0
+      ],
+      [
+        "Bangalore",
+        "carpet",
+        5.0
+      ],
+      [
+        "Bangalore",
+        "carpet",
+        6.0
+      ],
+      [
+        "Bangalore",
+        "carpet",
+        10.0
+      ],
+      [
+        "Bangalore",
+        "super",
+        -1.0
+      ],
+      [
+        "Bangalore",
+        "super",
+        0.5
+      ],
+      [
+        "Bangalore",
+        "super",
+        1.0
+      ],
+      [
+        "Bangalore",
+        "super",
+        2.0
+      ],
+      [
+        "Bangalore",
+        "super",
+        3.0
+      ],
+      [
+        "Bangalore",
+        "super",
+        4.0
+      ],
+      [
+        "Bangalore",
+        "super",
+        5.0
+      ],
+      [
+        "Bangalore",
+        "super",
+        6.0
+      ],
+      [
+        "Bangalore",
+        "super",
+        8.0
+      ],
+      [
+        "Bangalore",
+        "super",
+        9.0
+      ],
+      [
+        "Mumbai",
+        "carpet",
+        0.5
+      ],
+      [
+        "Mumbai",
+        "carpet",
+        1.0
+      ],
+      [
+        "Mumbai",
+        "carpet",
+        2.0
+      ],
+      [
+        "Mumbai",
+        "carpet",
+        3.0
+      ],
+      [
+        "Mumbai",
+        "carpet",
+        4.0
+      ],
+      [
+        "Mumbai",
+        "carpet",
+        5.0
+      ],
+      [
+        "Mumbai",
+        "carpet",
+        6.0
+      ],
+      [
+        "Mumbai",
+        "carpet",
+        7.0
+      ],
+      [
+        "Mumbai",
+        "carpet",
+        8.0
+      ],
+      [
+        "Mumbai",
+        "super",
+        -1.0
+      ],
+      [
+        "Mumbai",
+        "super",
+        0.5
+      ],
+      [
+        "Mumbai",
+        "super",
+        1.0
+      ],
+      [
+        "Mumbai",
+        "super",
+        2.0
+      ],
+      [
+        "Mumbai",
+        "super",
+        3.0
+      ],
+      [
+        "Mumbai",
+        "super",
+        4.0
+      ],
+      [
+        "Mumbai",
+        "super",
+        8.0
+      ],
+      [
+        "Mumbai",
+        "super",
+        11.0
+      ],
+      [
+        "Nagpur",
+        "carpet",
+        1.0
+      ],
+      [
+        "Nagpur",
+        "carpet",
+        2.0
+      ],
+      [
+        "Nagpur",
+        "carpet",
+        3.0
+      ],
+      [
+        "Nagpur",
+        "carpet",
+        4.0
+      ],
+      [
+        "Nagpur",
+        "super",
+        1.0
+      ],
+      [
+        "Nagpur",
+        "super",
+        2.0
+      ],
+      [
+        "Nagpur",
+        "super",
+        3.0
+      ],
+      [
+        "Nagpur",
+        "super",
+        4.0
+      ],
+      [
+        "Pune",
+        "carpet",
+        0.5
+      ],
+      [
+        "Pune",
+        "carpet",
+        1.0
+      ],
+      [
+        "Pune",
+        "carpet",
+        2.0
+      ],
+      [
+        "Pune",
+        "carpet",
+        3.0
+      ],
+      [
+        "Pune",
+        "carpet",
+        4.0
+      ],
+      [
+        "Pune",
+        "carpet",
+        5.0
+      ],
+      [
+        "Pune",
+        "carpet",
+        6.0
+      ],
+      [
+        "Pune",
+        "super",
+        0.5
+      ],
+      [
+        "Pune",
+        "super",
+        1.0
+      ],
+      [
+        "Pune",
+        "super",
+        2.0
+      ],
+      [
+        "Pune",
+        "super",
+        3.0
+      ],
+      [
+        "Pune",
+        "super",
+        4.0
+      ],
+      [
+        "Pune",
+        "super",
+        5.0
+      ]
+    ]
+  }
+}

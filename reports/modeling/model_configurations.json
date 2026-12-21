@@ -1,0 +1,77 @@
+{
+  "catboost_status": "not_installed_skipped_optional",
+  "target": "log1p_amount_inr",
+  "core_features": {
+    "numeric": [
+      "area_sqft",
+      "bhk",
+      "bathroom_num",
+      "balcony_num",
+      "floor_num",
+      "total_floors",
+      "parking_covered"
+    ],
+    "binary": [
+      "overlooking_park",
+      "overlooking_pool",
+      "overlooking_main_road"
+    ],
+    "categorical": [
+      "city",
+      "area_type",
+      "furnishing",
+      "transaction",
+      "facing",
+      "ownership"
+    ]
+  },
+  "models": {
+    "DummyRegressor": {
+      "params": {
+        "strategy": "median"
+      },
+      "scale_numeric": false
+    },
+    "LinearRegression": {
+      "params": {},
+      "scale_numeric": true
+    },
+    "Ridge": {
+      "params": {
+        "alpha": 1.0
+      },
+      "scale_numeric": true
+    },
+    "Lasso": {
+      "params": {
+        "alpha": 0.001
+      },
+      "scale_numeric": true
+    },
+    "DecisionTreeRegressor": {
+      "params": {
+        "max_depth": 12,
+        "min_samples_leaf": 10
+      },
+      "scale_numeric": false
+    },
+    "RandomForestRegressor": {
+      "params": {
+        "n_estimators": 200,
+        "max_depth": 18,
+        "min_samples_leaf": 3
+      },
+      "scale_numeric": false
+    },
+    "HistGradientBoostingRegressor": {
+      "params": {
+        "max_iter": 300,
+        "learning_rate": 0.05,
+        "max_depth": 8,
+        "min_samples_leaf": 20,
+        "l2_regularization": 1.0
+      },
+      "scale_numeric": false
+    }
+  }
+}

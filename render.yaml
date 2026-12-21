@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: estateiq-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ESTATEIQ_ALLOWED_ORIGINS
+        sync: false # Set to exact production frontend origin (e.g. https://your-app.vercel.app)
+      - key: ESTATEIQ_MAX_BATCH_SIZE
+        value: "200"
+      - key: ESTATEIQ_CONFORMAL_MODEL_PATH
+        value: /app/models/estateiq_v1_conformal_model.joblib
+      - key: ESTATEIQ_CONFORMAL_META_PATH
+        value: /app/models/estateiq_v1_conformal_metadata.json
+      - key: ESTATEIQ_REPORTS_DIR
+        value: /app/reports

@@ -1,0 +1,33 @@
+# Raw & processed datasets (preserve locally; do not commit 106MB raw CSV)
+data/raw/
+data/processed/
+
+# Unused / experimental model artifacts (serving bundle is models/estateiq_v1_conformal_*)
+models/experiments/
+models/final/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Frontend build
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

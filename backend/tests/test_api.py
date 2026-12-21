@@ -1,0 +1,184 @@
+"""Comprehensive FastAPI backend tests for EstateIQ Task 07."""
+
+import sys
+import unittest
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT))
+
+from backend.app.core.config import Settings  # noqa: E402
+from backend.app.main import app, create_app  # noqa: E402
+
+SAMPLE_PUNE = {
+    "city": "Pune",
+    "area_type": "carpet",
+    "area_sqft": 950.0,
+    "bhk": 2.0,
+    "bathroom_num": 2.0,
+    "balcony_num": 1.0,
+    "floor_num": 4.0,
+    "total_floors": 12.0,
+    "parking_covered": 1.0,
+    "overlooking_park": True,
+    "overlooking_pool": False,
+    "overlooking_main_road": False,
+    "furnishing": "Semi-Furnished",
+    "transaction": "Resale",
+    "facing": "East",
+    "ownership": "Freehold",
+}
+
+
+class TestEstateIQAPI(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(app)
+
+    def test_health_ready(self):
+        r = self.client.get("/health")
+        self.assertEqual(r.status_code, 200)
+        d = r.json()
+        self.assertEqual(d["api_status"], "ok")
+        self.assertTrue(d["model_loaded"])
+        self.assertTrue(d["model_ready"])
+        self.assertTrue(d["conformal_ready"])
+        self.assertTrue(d["explanation_ready"])
+        self.assertTrue(d["full_prediction_service_ready"])
+        self.assertEqual(d["model_version"], "1.0.0-conformal")
+
+    def test_missing_artifact_health_and_503(self):
+        bad_cfg = Settings(
+            conformal_model_path=ROOT / "models" / "does_not_exist.joblib",
+            conformal_meta_path=ROOT / "models" / "does_not_exist.json",
+        )
+        bad_client = TestClient(create_app(bad_cfg))
+        h = bad_client.get("/health")
+        self.assertEqual(h.status_code, 200)
+        self.assertFalse(h.json()["artifact_available"])
+        self.assertFalse(h.json()["model_ready"])
+        p = bad_client.post("/predict", json={"property": SAMPLE_PUNE, "interval_level": 90})
+        self.assertEqual(p.status_code, 503)
+
+    def test_metadata_endpoint(self):
+        r = self.client.get("/metadata")
+        self.assertEqual(r.status_code, 200)
+        d = r.json()
+        self.assertEqual(d["supported_cities"], ["Bangalore", "Pune", "Mumbai", "Nagpur"])
+        self.assertEqual(d["supported_interval_levels"], [80, 90, 95])
+        self.assertEqual(d["model_version"], "1.0.0-conformal")
+        self.assertIn("2026 market prices", d["dataset_limitation_notice"])
+
+    def test_predict_all_four_cities_and_warnings(self):
+        for city in ["Bangalore", "Pune", "Mumbai", "Nagpur"]:
+            prop = {**SAMPLE_PUNE, "city": city}
+            r = self.client.post("/predict", json={"property": prop, "interval_level": 90})
+            self.assertEqual(r.status_code, 200)
+            d = r.json()
+            self.assertEqual(d["city"], city)
+            self.assertEqual(d["model_version"], "1.0.0-conformal")
+            self.assertEqual(d["calibration_version"], "1.0.0-conformal")
+            iv = d["prediction_interval"]
+            self.assertGreaterEqual(iv["lower_inr"], 0.0)
+            self.assertLessEqual(iv["lower_inr"], d["estimated_price_inr"])
+            self.assertLessEqual(d["estimated_price_inr"], iv["upper_inr"])
+            self.assertFalse(iv["is_city_conditional_guarantee"])
+            if city == "Mumbai":
+                self.assertIn("UNDERCOVERED", d["warnings"]["city_uncertainty_notice"])
+                self.assertTrue(d["warnings"]["has_warnings"])
+            if city == "Nagpur":
+                self.assertIn("Low-sample", d["warnings"]["city_uncertainty_notice"])
+                self.assertTrue(d["warnings"]["has_warnings"])
+
+    def test_predict_interval_levels_and_invalid_level(self):
+        for lvl in [80, 90, 95]:
+            r = self.client.post("/predict", json={"property": SAMPLE_PUNE, "interval_level": lvl})
+            self.assertEqual(r.status_code, 200)
+            self.assertEqual(r.json()["selected_interval_level"], lvl)
+        bad = self.client.post("/predict", json={"property": SAMPLE_PUNE, "interval_level": 99})
+        self.assertEqual(bad.status_code, 422)
+
+    def test_predict_optional_missing_and_validation_errors(self):
+        minimal = {"city": "Bangalore", "area_type": "super", "area_sqft": 1200}
+        r = self.client.post("/predict", json={"property": minimal})
+        self.assertEqual(r.status_code, 200)
+
+        # Invalid negative area
+        r_area = self.client.post("/predict", json={"property": {**minimal, "area_sqft": -10}})
+        self.assertEqual(r_area.status_code, 422)
+
+        # Invalid floor > total_floors
+        r_fl = self.client.post("/predict", json={"property": {**SAMPLE_PUNE, "floor_num": 15, "total_floors": 10}})
+        self.assertEqual(r_fl.status_code, 422)
+
+        # Unsupported city
+        r_city = self.client.post("/predict", json={"property": {**minimal, "city": "Chennai"}})
+        self.assertEqual(r_city.status_code, 422)
+
+    def test_predict_extrapolation_and_unseen_category(self):
+        extreme = {**SAMPLE_PUNE, "area_sqft": 60000.0, "furnishing": "Ultra-Futuristic"}
+        r = self.client.post("/predict", json={"property": extreme})
+        self.assertEqual(r.status_code, 200)
+        w = r.json()["warnings"]
+        self.assertTrue(w["has_warnings"])
+        self.assertTrue(len(w["out_of_range_numeric"]) >= 1)
+        self.assertTrue(len(w["unsupported_category"]) >= 1)
+
+    def test_explain_matches_predict_and_additivity(self):
+        p = self.client.post("/predict", json={"property": SAMPLE_PUNE, "interval_level": 90}).json()
+        e = self.client.post("/explain", json=SAMPLE_PUNE)
+        self.assertEqual(e.status_code, 200)
+        d = e.json()
+        self.assertEqual(d["model_version"], p["model_version"])
+        self.assertAlmostEqual(d["predicted_log_price"], p["predicted_log_price"], places=3)
+        self.assertLess(d["additivity_error"], 1e-4)
+        self.assertEqual(len(d["contributions"]), 16)
+        feat_names = {c["feature"] for c in d["contributions"]}
+        self.assertNotIn("amount_inr", feat_names)
+        self.assertNotIn("log1p_amount_inr", feat_names)
+
+    def test_batch_predict_mixed_and_limits(self):
+        # Empty batch -> 422
+        r_empty = self.client.post("/predict/batch", json={"properties": []})
+        self.assertEqual(r_empty.status_code, 422)
+
+        # Mixed valid + invalid
+        r_mix = self.client.post(
+            "/predict/batch",
+            json={
+                "properties": [SAMPLE_PUNE, {**SAMPLE_PUNE, "area_sqft": -5}],
+                "interval_level": 90,
+            },
+        )
+        self.assertEqual(r_mix.status_code, 200)
+        d = r_mix.json()
+        self.assertEqual(d["total_records"], 2)
+        self.assertEqual(d["valid_count"], 1)
+        self.assertEqual(d["invalid_count"], 1)
+        self.assertTrue(d["results"][0]["valid"])
+        self.assertFalse(d["results"][1]["valid"])
+
+        # Over limit -> 413
+        too_many = [SAMPLE_PUNE] * 201
+        r_big = self.client.post("/predict/batch", json={"properties": too_many})
+        self.assertEqual(r_big.status_code, 413)
+
+    def test_performance_and_market_summary_endpoints(self):
+        perf = self.client.get("/models/performance")
+        self.assertEqual(perf.status_code, 200)
+        pd_json = perf.json()
+        self.assertIn("independent_test_overall", pd_json)
+        self.assertEqual(len(pd_json["independent_test_by_city"]), 4)
+        self.assertEqual(pd_json["independent_test_overall"]["n_obs"], 1266)
+
+        mkt = self.client.get("/market/summary")
+        self.assertEqual(mkt.status_code, 200)
+        md_json = mkt.json()
+        self.assertEqual(len(md_json["cities"]), 4)
+        self.assertIn("NOT current 2026", md_json["label"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

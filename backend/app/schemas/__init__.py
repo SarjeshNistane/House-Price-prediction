@@ -1,0 +1,1 @@
+"""EstateIQ Pydantic Schemas."""

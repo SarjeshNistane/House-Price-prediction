@@ -1,0 +1,12 @@
+data/
+notebooks/
+frontend/
+tests/
+docs/
+models/experiments/
+models/final/
+.git/
+__pycache__/
+*.pyc
+.env
+.env.*

@@ -1,0 +1,9 @@
+metric,count,notes
+raw_dataset_total_rows,187531,All 81 cities in data/raw/house_prices.csv
+outside_v1_target_cities,158702,77 cities kept outside v1 training scope
+v1_target_cities_raw_rows,28829,"Bangalore, Pune, Mumbai, Nagpur raw rows"
+exact_duplicates_removed_excl_index,22322,Removed via duplicated(subset=cols_excl_Index)
+cleaned_deduplicated_rows,6507,Saved to data/processed/estateiq_cleaned.csv
+additional_quality_exclusions,189,Call for Price / missing or invalid area / rent
+training_ready_eligible_rows,6318,Saved to data/processed/estateiq_training_ready.csv
+near_duplicate_flagged_rows,286,"Flagged on (city, title, area_sqft, amount_inr); NOT deleted"

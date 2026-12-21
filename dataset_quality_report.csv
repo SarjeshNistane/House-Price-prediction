@@ -1,0 +1,22 @@
+column_name,dtype,total_rows,non_null_count,null_count,null_pct,unique_non_null,cardinality_pct,sample_values,audit_notes
+Index,int64,187531,187531,0,0.0,187531,100.0,0 | 1 | 2,Row identifier (0-based integer); exclude from modeling
+Title,object,187531,187531,0,0.0,32446,17.3,1 BHK Ready to Occupy Flat for sale in Srusht | 2 BHK Ready to Occupy Flat for sale in Dosti  | 2 BHK Ready to Occupy Flat for sale in Sunris,"Semi-structured listing headline containing BHK, property type, and locality/project"
+Description,object,187531,184508,3023,1.61,65634,35.57,"Bhiwandi, Thane has an attractive 1 BHK Flat  | One can find this stunning 2 BHK flat for sal | Up for immediate sale is a 2 BHK apartment in",Free-text listing description; may contain price/amenity leakage
+Amount(in rupees),object,187531,187531,0,0.0,1561,0.83,42 Lac  | 98 Lac  | 1.40 Cr ,"Total listing price stored as text ('Lac'/'Cr'); 9,684 non-null unparseable (e.g. 'Call for Price')"
+Price (in rupees),float64,187531,169866,17665,9.42,10958,6.45,6000.0 | 13799.0 | 17500.0,Price per sq.ft. (target leakage if predicting total price!); 11 zero values
+location,object,187531,187531,0,0.0,81,0.04,thane | thane | thane,City-level location only (81 unique cities); NO separate locality column
+Carpet Area,object,187531,106858,80673,43.02,2758,2.58,500 sqft | 473 sqft | 779 sqft,"Area string with mixed units (sqft, sqm, sqyrd, etc.)"
+Status,object,187531,186916,615,0.33,1,0.0,Ready to Move | Ready to Move | Ready to Move,Possession status (Ready to Move or future possession date)
+Floor,object,187531,180454,7077,3.77,947,0.52,10 out of 11 | 3 out of 22 | 10 out of 29,
+Transaction,object,187531,187448,83,0.04,4,0.0,Resale | Resale | Resale,
+Furnishing,object,187531,184634,2897,1.54,3,0.0,Unfurnished | Semi-Furnished | Unfurnished,
+facing,object,187531,117298,70233,37.45,8,0.01,East | East | West,
+overlooking,object,187531,106095,81436,43.43,19,0.02,"Garden/Park | Garden/Park | Garden/Park, Main Road",
+Society,object,187531,77853,109678,58.49,10376,13.33,Srushti Siddhi Mangal Murti Complex | Dosti Vihar | Sunrise by Kalpataru,"High-cardinality project/society name (10,376 unique); high missingness"
+Bathroom,object,187531,186703,828,0.44,11,0.01,1 | 2 | 2,String type with values like '> 10'
+Balcony,object,187531,138596,48935,26.09,11,0.01,2 | 1 | 1,String type with values like '> 10'
+Car Parking,object,187531,84174,103357,55.11,229,0.27,1 Open | 1 Covered | 1 Covered,
+Ownership,object,187531,122014,65517,34.94,4,0.0,Freehold | Freehold | Co-operative Society,
+Super Area,object,187531,79846,107685,57.42,2976,3.73,680 sqft | 575 sqft | 600 sqft,Super built-up area string with mixed units; complementary to Carpet Area
+Dimensions,float64,187531,0,187531,100.0,0,0.0,,Extremely sparse; plot/room dimensions as free text
+Plot Area,float64,187531,0,187531,100.0,0,0.0,,Extremely sparse (near-empty); populated only for select houses/plots

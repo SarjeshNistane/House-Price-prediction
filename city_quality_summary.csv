@@ -1,0 +1,5 @@
+city,raw_rows,duplicates_removed,duplicate_pct,cleaned_rows,call_for_price_excluded,missing_area_excluded,invalid_area_excluded,rent_lease_excluded,total_additional_exclusions,training_ready_rows,training_ready_pct_of_raw,training_ready_pct_of_cleaned,extreme_price_flagged_gt_10cr,median_amount_inr,median_area_sqft,missing_society_pct
+Bangalore,24030,21035,87.54,2995,67,4,3,0,71,2924,12.17,97.63,10,8570000.0,1240.0,100.0
+Pune,2225,1,0.04,2224,48,4,0,0,50,2174,97.71,97.75,4,7000000.0,853.0,23.97
+Mumbai,1860,929,49.95,931,23,0,0,0,23,908,48.82,97.53,46,21000000.0,753.0,29.65
+Nagpur,714,357,50.0,357,44,1,0,0,45,312,43.7,87.39,0,5000000.0,955.0,64.15

@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  /* Surfaces */
+  --canvas-outer: #eceae5;
+  --surface-white: #ffffff;
+  --surface-cream: #f3efe9;
+  --surface-taupe: #e7e0d6;
+  --surface-pill: #f6f4f0;
+  --surface-dark: #1a1815;
+  --surface-charcoal: #141310;
+
+  /* Ink */
+  --ink-primary: #191714;
+  --ink-secondary: #625b52;
+  --ink-muted: #8a8175;
+  --ink-on-dark: #f4f1ec;
+  --ink-on-dark-muted: #b5aca0;
+  --ink-on-accent: #1a140f;
+
+  /* Borders & accents */
+  --border-subtle: #dfd8ce;
+  --accent-peach: #e5a97e;
+  --accent-amber: #c9844e;
+
+  /* Semantic */
+  --semantic-pos: #2f6f55;
+  --semantic-neg: #a94735;
+  --semantic-warn: #b76b1e;
+  --semantic-err: #9e2f2b;
+
+  /* Watermarks */
+  --watermark-dark: #2a2621;
+  --watermark-light: #e6dfd6;
+
+  /* Radii & Shadows */
+  --radius-shell: 24px;
+  --radius-hero: 18px;
+  --radius-card: 18px;
+  --shadow-float: 0 18px 45px rgba(20, 18, 15, 0.14);
+
+  /* Typography */
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-condensed: "Barlow Condensed", "Space Grotesk", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--canvas-outer);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--canvas-outer);
+    color: var(--ink-primary);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-condensed {
+  font-family: var(--font-condensed);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

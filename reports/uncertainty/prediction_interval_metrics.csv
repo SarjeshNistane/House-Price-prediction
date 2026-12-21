@@ -1,0 +1,4 @@
+nominal_coverage_pct,quantile_log,empirical_coverage_pct,coverage_ci95_low,coverage_ci95_high,mean_width_inr,median_width_inr,mean_rel_width_pct,n_test_obs
+80,0.4061,79.23,76.86,81.56,12047272.0,6950640.0,83.47,1266
+90,0.5505,88.55,86.73,90.32,16703943.0,9637293.0,115.74,1266
+95,0.688,93.76,92.39,95.04,21462944.0,12382985.0,148.71,1266

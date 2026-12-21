@@ -1,0 +1,5 @@
+city,actual_amount_inr,pred_amount_inr,base_value_log,pred_log,sum_grouped_shap,additivity_error,area_sqft,area_type,bhk,bathroom_num,top_positive_contributors,top_negative_contributors
+Bangalore,8700000.0,10371534.036169132,16.0843,16.1546,0.0703,0.0,991.0,carpet,2.0,2.0,total_floors (+0.248); area_type (+0.129); ownership (+0.014),city (-0.131); bathroom_num (-0.112); floor_num (-0.045)
+Pune,7000000.0,8212903.844464753,16.0843,15.9212,-0.1631,0.0,900.0,carpet,2.0,2.0,area_type (+0.139); overlooking_main_road (+0.037); furnishing (+0.018),bathroom_num (-0.129); total_floors (-0.110); city (-0.067)
+Mumbai,22200000.000000004,22149361.59155882,16.0843,16.9133,0.829,0.0,1290.0,super,2.0,2.0,city (+0.695); area_sqft (+0.288); total_floors (+0.264),area_type (-0.175); bathroom_num (-0.154); floor_num (-0.087)
+Nagpur,4800000.0,5098926.689113368,16.0843,15.4445,-0.6397,0.0,750.0,carpet,2.0,2.0,area_type (+0.090); furnishing (+0.069); overlooking_park (+0.021),city (-0.375); area_sqft (-0.265); bathroom_num (-0.132)
