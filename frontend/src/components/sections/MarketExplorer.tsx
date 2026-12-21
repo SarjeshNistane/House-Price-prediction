@@ -97,7 +97,7 @@ export function MarketExplorer({
               return (
                 <article
                   key={c.city}
-                  className="flex flex-col justify-between rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-5"
+                  className="glass-card flex flex-col justify-between rounded-[var(--radius-card)] p-5 hover:-translate-y-0.5"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">

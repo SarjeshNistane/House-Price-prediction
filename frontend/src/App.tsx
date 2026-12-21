@@ -386,7 +386,7 @@ export function App() {
           )}
 
           {/* WARM LINEN BAND — Full 16-Feature Estimator + Live Conformal & SHAP Results */}
-          <div id="estimator" className="scroll-mt-[84px] space-y-6 bg-[var(--surface-cream)] px-5 py-10 sm:px-8 lg:px-10 lg:py-12">
+          <div id="estimator" className="scroll-mt-[84px] warm-ambient-bg space-y-6 px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
             <FullEstimatorForm
               values={formValues}
               onChange={updateField}

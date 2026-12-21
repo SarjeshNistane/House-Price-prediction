@@ -32,36 +32,39 @@ export function ShapContributionChart({ explanation }: ShapContributionChartProp
   );
 
   return (
-    <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-5 sm:p-6">
+    <div className="glass-card rounded-[var(--radius-card)] p-6 sm:p-7">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-muted)]">
-            Local Feature Attribution · {explanation.model_version}
+          <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+            What Drove This Estimate
           </span>
-          <h3 className="font-display text-[20px] font-semibold text-[var(--ink-primary)]">
-            Grouped SHAP Contributions (<code className="font-mono text-[16px]">log1p</code> space)
+          <h3 className="mt-0.5 font-display text-[22px] font-semibold text-[var(--ink-primary)]">
+            How Each Feature Affected the Price
           </h3>
+          <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
+            Green bars push the estimate higher than average; terracotta bars pull it lower.
+          </p>
         </div>
-        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-cream)] px-3 py-1 text-[11px] font-medium text-[var(--ink-secondary)] tabular-nums">
-          Additivity err: {explanation.additivity_error.toExponential(1)}
+        <span className="rounded-full border border-[var(--border-subtle)] bg-white/75 px-3.5 py-1.5 text-[11.5px] font-medium text-[var(--ink-secondary)] backdrop-blur-sm tabular-nums">
+          SHAP · log-scale impact
         </span>
       </div>
 
       {/* Additivity equation strip */}
-      <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-[var(--surface-cream)] px-3.5 py-2.5 text-[12px] tabular-nums">
+      <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-[var(--surface-cream)]/85 px-4 py-3 text-[12.5px] tabular-nums">
         <div>
-          <div className="text-[10px] uppercase tracking-[0.05em] text-[var(--ink-muted)]">Base (log1p)</div>
+          <div className="text-[11px] uppercase tracking-[0.05em] text-[var(--ink-muted)]">Baseline (log1p)</div>
           <div className="font-semibold text-[var(--ink-primary)]">{explanation.base_value_log.toFixed(4)}</div>
         </div>
         <div className="text-center">
-          <div className="text-[10px] uppercase tracking-[0.05em] text-[var(--ink-muted)]">+ Σ Grouped SHAP</div>
+          <div className="text-[11px] uppercase tracking-[0.05em] text-[var(--ink-muted)]">+ Feature Effect</div>
           <div className="font-semibold text-[var(--ink-primary)]">
             {explanation.sum_grouped_shap_log >= 0 ? "+" : ""}
             {explanation.sum_grouped_shap_log.toFixed(4)}
           </div>
         </div>
         <div className="text-right">
-          <div className="text-[10px] uppercase tracking-[0.05em] text-[var(--ink-muted)]">= Output (log1p)</div>
+          <div className="text-[11px] uppercase tracking-[0.05em] text-[var(--ink-muted)]">= Final Score</div>
           <div className="font-semibold text-[var(--ink-primary)]">{explanation.predicted_log_price.toFixed(4)}</div>
         </div>
       </div>

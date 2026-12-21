@@ -89,7 +89,7 @@ export function FullEstimatorForm({
         onSubmit();
       }}
       noValidate
-      className="mx-auto w-full max-w-[1440px] rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-6 sm:p-8 lg:p-9"
+      className="glass-card mx-auto w-full max-w-[1440px] rounded-[var(--radius-card)] p-6 sm:p-8 lg:p-9"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-5">
         <div>
@@ -347,13 +347,13 @@ export function FullEstimatorForm({
       {/* INTERVAL SELECTOR + SUBMIT */}
       <div className="mt-6 flex flex-col gap-4 border-t border-[var(--border-subtle)] pt-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-[12px] font-medium text-[var(--ink-secondary)]">
-            Nominal conformal interval:
+          <span className="text-[13.5px] font-medium text-[var(--ink-secondary)]">
+            Price range confidence:
           </span>
           <div
             role="radiogroup"
-            aria-label="Nominal conformal interval coverage level"
-            className="inline-flex rounded-full border border-[var(--border-subtle)] bg-[var(--surface-pill)] p-1"
+            aria-label="Price range confidence level"
+            className="inline-flex rounded-full border border-[var(--border-subtle)] bg-white/80 p-1 backdrop-blur-sm"
           >
             {INTERVAL_LEVELS.map((lvl) => {
               const active = intervalLevel === lvl;

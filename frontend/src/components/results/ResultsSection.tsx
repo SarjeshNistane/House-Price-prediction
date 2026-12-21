@@ -30,13 +30,13 @@ export function ResultsSection({
 }: ResultsSectionProps) {
   if (!isPredicting && !prediction && !predictionError) {
     return (
-      <section id="explain" className="scroll-mt-[84px] rounded-[var(--radius-card)] border border-dashed border-[var(--border-subtle)] bg-[var(--surface-cream)]/60 p-8 text-center">
-        <h3 className="font-display text-[20px] font-semibold text-[var(--ink-primary)]">
+      <section id="explain" className="glass-card scroll-mt-[84px] rounded-[var(--radius-card)] p-10 text-center">
+        <h3 className="font-display text-[22px] font-semibold text-[var(--ink-primary)]">
           No Estimate Yet
         </h3>
-        <p className="mx-auto mt-1.5 max-w-md text-[13.5px] text-[var(--ink-secondary)]">
-          Complete the property specifications above and select <strong>Estimate Price</strong> to view the live
-          asking-price prediction, conformal interval, warnings, and grouped SHAP attribution.
+        <p className="mx-auto mt-2 max-w-lg text-[14.5px] leading-relaxed text-[var(--ink-secondary)]">
+          Fill in the property details above and click <strong>Estimate Price</strong> to see the expected asking
+          price, likely price range, helpful notices, and what drove the estimate.
         </p>
       </section>
     );
@@ -79,54 +79,63 @@ export function ResultsSection({
       aria-live="polite"
     >
       {/* Headline Result Card */}
-      <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-6 sm:p-7">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="glass-card rounded-[var(--radius-card)] p-6 sm:p-8"
+      >
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
+            <span className="text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--ink-muted)]">
               Estimated Asking Price · {prediction.city}
             </span>
-            <div className="mt-1 font-condensed text-[clamp(2.5rem,5vw,3.6rem)] font-bold leading-none text-[var(--ink-primary)] tabular-nums">
+            <div className="mt-1.5 font-condensed text-[clamp(2.8rem,5.4vw,4.1rem)] font-bold leading-none text-[var(--ink-primary)] tabular-nums">
               {prediction.estimated_price_display}
             </div>
-            <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-[var(--ink-secondary)] tabular-nums">
+            <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1 text-[13.5px] text-[var(--ink-secondary)] tabular-nums">
               <span>INR: ₹{Math.round(prediction.estimated_price_inr).toLocaleString("en-IN")}</span>
               <span>Lac: {prediction.estimated_price_lakh.toFixed(2)}</span>
               <span>Cr: {prediction.estimated_price_crore.toFixed(4)}</span>
-              <span>log1p: {prediction.predicted_log_price.toFixed(4)}</span>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 text-[11.5px]">
-            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-cream)] px-3 py-1 font-medium text-[var(--ink-primary)]">
-              {prediction.model_version}
+          <div className="flex flex-wrap gap-2 text-[12px]">
+            <span className="rounded-full border border-[var(--border-subtle)] bg-white/75 px-3.5 py-1.5 font-medium text-[var(--ink-primary)] backdrop-blur-sm">
+              Model {prediction.model_version}
             </span>
-            <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-cream)] px-3 py-1 font-medium text-[var(--ink-secondary)]">
-              Cal: {prediction.calibration_version}
-            </span>
-            <span className="rounded-full bg-[var(--accent-peach)]/30 px-3 py-1 font-semibold text-[var(--ink-on-accent)] tabular-nums">
-              {activeIntervalLevel}% nominal interval
+            <span className="rounded-full bg-[var(--accent-peach)]/35 px-3.5 py-1.5 font-semibold text-[var(--ink-on-accent)] tabular-nums">
+              {activeIntervalLevel}% expected range
             </span>
           </div>
         </div>
 
-        <p className="mt-4 border-t border-[var(--border-subtle)] pt-3 text-[12.5px] text-[var(--ink-secondary)]">
-          {prediction.estimate_interpretation}
+        <p className="mt-4 border-t border-[var(--border-subtle)]/80 pt-3.5 text-[13.5px] leading-relaxed text-[var(--ink-secondary)]">
+          Typical expected asking price based on historical listings — not a verified sale price or current 2026 market valuation.
         </p>
-      </div>
+        <details className="mt-2 text-[12px] text-[var(--ink-muted)]">
+          <summary className="cursor-pointer font-medium hover:text-[var(--ink-primary)]">
+            Technical details
+          </summary>
+          <p className="mt-1.5 leading-relaxed">
+            {prediction.estimate_interpretation} (<code className="font-mono">log1p: {prediction.predicted_log_price.toFixed(4)}</code>, calibration <code className="font-mono">{prediction.calibration_version}</code>).
+          </p>
+        </details>
+      </motion.div>
 
-      {/* Asymmetric Conformal Interval + Warnings */}
+      {/* Price Range + Helpful Notices */}
       <div className="grid gap-5 lg:grid-cols-[1.25fr_1fr]">
         <PredictionIntervalBand
           prediction={prediction}
           activeLevel={activeIntervalLevel}
           onSelectLevel={onSelectIntervalLevel}
         />
-        <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-5 sm:p-6">
-          <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--ink-muted)]">
-            Model Diagnostics &amp; Notices
+        <div className="glass-card rounded-[var(--radius-card)] p-6 sm:p-7">
+          <span className="text-[12px] font-medium uppercase tracking-[0.06em] text-[var(--ink-muted)]">
+            Confidence &amp; Limitations
           </span>
-          <h3 className="mt-0.5 mb-3 font-display text-[19px] font-semibold text-[var(--ink-primary)]">
-            Reliability &amp; Extrapolation Warnings
+          <h3 className="mt-1 mb-3.5 font-display text-[21px] font-semibold text-[var(--ink-primary)]">
+            Things to Keep in Mind
           </h3>
           <WarningPanel city={prediction.city} warnings={prediction.warnings} />
         </div>
