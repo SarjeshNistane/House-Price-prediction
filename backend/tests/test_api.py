@@ -3,6 +3,7 @@
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -35,7 +36,12 @@ SAMPLE_PUNE = {
 class TestEstateIQAPI(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.client = TestClient(app)
+        cls.client_ctx = TestClient(app)
+        cls.client = cls.client_ctx.__enter__()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.client_ctx.__exit__(None, None, None)
 
     def test_health_ready(self):
         r = self.client.get("/health")
@@ -49,18 +55,44 @@ class TestEstateIQAPI(unittest.TestCase):
         self.assertTrue(d["full_prediction_service_ready"])
         self.assertEqual(d["model_version"], "1.0.0-conformal")
 
+        live = self.client.get("/health/live")
+        self.assertEqual(live.status_code, 200)
+        self.assertEqual(live.json()["status"], "alive")
+
+        ready = self.client.get("/health/ready")
+        self.assertEqual(ready.status_code, 200)
+        self.assertTrue(ready.json()["full_prediction_service_ready"])
+
+    def test_single_model_load_lifecycle(self):
+        from backend.app.services.model_loader import load_model_bundle as real_loader
+
+        with patch("backend.app.main.load_model_bundle", wraps=real_loader) as spy:
+            fresh_app = create_app()
+            self.assertEqual(spy.call_count, 0, "create_app() must NOT load the model")
+            with TestClient(fresh_app) as c:
+                self.assertEqual(spy.call_count, 1, "lifespan startup must load the model exactly once")
+                self.assertEqual(c.get("/health").status_code, 200)
+                self.assertEqual(c.post("/predict", json={"property": SAMPLE_PUNE, "interval_level": 90}).status_code, 200)
+                self.assertEqual(c.post("/explain", json=SAMPLE_PUNE).status_code, 200)
+                self.assertEqual(spy.call_count, 1, "routes must reuse initialized bundle without reloading")
+
     def test_missing_artifact_health_and_503(self):
         bad_cfg = Settings(
             conformal_model_path=ROOT / "models" / "does_not_exist.joblib",
             conformal_meta_path=ROOT / "models" / "does_not_exist.json",
         )
-        bad_client = TestClient(create_app(bad_cfg))
-        h = bad_client.get("/health")
-        self.assertEqual(h.status_code, 200)
-        self.assertFalse(h.json()["artifact_available"])
-        self.assertFalse(h.json()["model_ready"])
-        p = bad_client.post("/predict", json={"property": SAMPLE_PUNE, "interval_level": 90})
-        self.assertEqual(p.status_code, 503)
+        with TestClient(create_app(bad_cfg)) as bad_client:
+            live = bad_client.get("/health/live")
+            self.assertEqual(live.status_code, 200)
+            h = bad_client.get("/health")
+            self.assertEqual(h.status_code, 503)
+            self.assertEqual(h.json()["api_status"], "degraded")
+            self.assertFalse(h.json()["artifact_available"])
+            self.assertFalse(h.json()["model_ready"])
+            ready = bad_client.get("/health/ready")
+            self.assertEqual(ready.status_code, 503)
+            p = bad_client.post("/predict", json={"property": SAMPLE_PUNE, "interval_level": 90})
+            self.assertEqual(p.status_code, 503)
 
     def test_metadata_endpoint(self):
         r = self.client.get("/metadata")
