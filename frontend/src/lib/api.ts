@@ -1,4 +1,4 @@
-/** Resilient typed FastAPI client with AbortController timeouts & structured error bodies. */
+/** Resilient typed FastAPI client with centralized endpoint timeouts & AbortSignal support. */
 
 import type {
   BatchPredictionResponse,
@@ -21,13 +21,29 @@ export const API_CONFIG = resolveApiConfig({
   rawBaseUrl: import.meta.env.VITE_API_BASE_URL as string | undefined,
 });
 
-const DEFAULT_TIMEOUT_MS = 15_000;
-const HEAVY_TIMEOUT_MS = 25_000;
+/** Centralized endpoint timeout defaults (ms) accounting for cold starts & batch processing. */
+export const API_TIMEOUTS = {
+  health: 75_000,
+  healthLive: 15_000,
+  healthReady: 75_000,
+  metadata: 20_000,
+  marketSummary: 20_000,
+  performance: 20_000,
+  predict: 45_000,
+  explain: 45_000,
+  predictBatch: 90_000,
+} as const;
+
+export interface RequestOptions {
+  timeoutMs?: number;
+  signal?: AbortSignal;
+}
 
 async function fetchWithTimeout(
   path: string,
   init: RequestInit | undefined,
-  timeoutMs: number
+  defaultTimeoutMs: number,
+  options?: RequestOptions
 ): Promise<{ res: Response; body: unknown; endpoint: string }> {
   if (!API_CONFIG.isConfigured || !API_CONFIG.baseUrl) {
     throw new ApiError({
@@ -39,8 +55,30 @@ async function fetchWithTimeout(
   }
 
   const endpoint = path.startsWith("/") ? path : `/${path}`;
+  const timeoutMs = options?.timeoutMs ?? defaultTimeoutMs;
+  const externalSignal = options?.signal;
+
+  if (externalSignal?.aborted) {
+    throw new ApiError({
+      status: 0,
+      endpoint,
+      category: "CANCELLED",
+      message: "Request was cancelled.",
+    });
+  }
+
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let timedOut = false;
+
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+  }
+
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
 
   let res: Response;
   try {
@@ -54,6 +92,14 @@ async function fetchWithTimeout(
     });
   } catch (err) {
     const isAbort = err instanceof DOMException && err.name === "AbortError";
+    if (isAbort && !timedOut) {
+      throw new ApiError({
+        status: 0,
+        endpoint,
+        category: "CANCELLED",
+        message: "Request was cancelled.",
+      });
+    }
     throw new ApiError({
       status: 0,
       endpoint,
@@ -64,6 +110,9 @@ async function fetchWithTimeout(
     });
   } finally {
     clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener("abort", onExternalAbort);
+    }
   }
 
   let body: unknown = null;
@@ -78,10 +127,11 @@ async function fetchWithTimeout(
 
 async function requestJson<T>(
   path: string,
-  init?: RequestInit,
-  timeoutMs: number = DEFAULT_TIMEOUT_MS
+  init: RequestInit | undefined,
+  defaultTimeoutMs: number,
+  options?: RequestOptions
 ): Promise<T> {
-  const { res, body, endpoint } = await fetchWithTimeout(path, init, timeoutMs);
+  const { res, body, endpoint } = await fetchWithTimeout(path, init, defaultTimeoutMs, options);
   if (!res.ok) {
     throw new ApiError({
       status: res.status,
@@ -95,8 +145,13 @@ async function requestJson<T>(
 
 export const estateApi = {
   /** Preserves structured HealthResponse JSON even on HTTP 503 (model not ready). */
-  health: async (): Promise<HealthResponse> => {
-    const { res, body, endpoint } = await fetchWithTimeout("/health", undefined, DEFAULT_TIMEOUT_MS);
+  health: async (options?: RequestOptions): Promise<HealthResponse> => {
+    const { res, body, endpoint } = await fetchWithTimeout(
+      "/health",
+      undefined,
+      API_TIMEOUTS.health,
+      options
+    );
     if (
       (res.ok || res.status === 503) &&
       body &&
@@ -112,34 +167,54 @@ export const estateApi = {
       body,
     });
   },
-  metadata: () => requestJson<MetadataResponse>("/metadata"),
-  marketSummary: () => requestJson<MarketSummaryResponse>("/market/summary"),
-  performance: () => requestJson<PerformanceResponse>("/models/performance"),
-  predict: (property: PropertyInput, intervalLevel: IntervalLevel) =>
+  metadata: (options?: RequestOptions) =>
+    requestJson<MetadataResponse>("/metadata", undefined, API_TIMEOUTS.metadata, options),
+  marketSummary: (options?: RequestOptions) =>
+    requestJson<MarketSummaryResponse>(
+      "/market/summary",
+      undefined,
+      API_TIMEOUTS.marketSummary,
+      options
+    ),
+  performance: (options?: RequestOptions) =>
+    requestJson<PerformanceResponse>(
+      "/models/performance",
+      undefined,
+      API_TIMEOUTS.performance,
+      options
+    ),
+  predict: (property: PropertyInput, intervalLevel: IntervalLevel, options?: RequestOptions) =>
     requestJson<PredictionResponse>(
       "/predict",
       {
         method: "POST",
         body: JSON.stringify({ property, interval_level: intervalLevel }),
       },
-      HEAVY_TIMEOUT_MS
+      API_TIMEOUTS.predict,
+      options
     ),
-  explain: (property: PropertyInput) =>
+  explain: (property: PropertyInput, options?: RequestOptions) =>
     requestJson<ExplanationResponse>(
       "/explain",
       {
         method: "POST",
         body: JSON.stringify(property),
       },
-      HEAVY_TIMEOUT_MS
+      API_TIMEOUTS.explain,
+      options
     ),
-  predictBatch: (properties: Record<string, unknown>[], intervalLevel: IntervalLevel) =>
+  predictBatch: (
+    properties: Record<string, unknown>[],
+    intervalLevel: IntervalLevel,
+    options?: RequestOptions
+  ) =>
     requestJson<BatchPredictionResponse>(
       "/predict/batch",
       {
         method: "POST",
         body: JSON.stringify({ properties, interval_level: intervalLevel }),
       },
-      HEAVY_TIMEOUT_MS
+      API_TIMEOUTS.predictBatch,
+      options
     ),
 };

@@ -26,6 +26,7 @@ test("marks only transient error categories as retryable", () => {
   assert.equal(isRetryableCategory("HTTP_422"), false);
   assert.equal(isRetryableCategory("HTTP_400"), false);
   assert.equal(isRetryableCategory("NOT_CONFIGURED"), false);
+  assert.equal(isRetryableCategory("CANCELLED"), false);
 });
 
 test("ApiError preserves status, endpoint, category, retryability and JSON body", () => {

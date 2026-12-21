@@ -80,6 +80,8 @@ export function App() {
   const [batchOpen, setBatchOpen] = useState(false);
 
   const requestCounterRef = useRef(0);
+  const activeAbortRef = useRef<AbortController | null>(null);
+  const lastSubmittedRef = useRef<PropertyInput | null>(null);
 
   useEffect(() => {
     if (!API_CONFIG.isConfigured) {
@@ -200,6 +202,12 @@ export function App() {
     setFormErrors(check.errors);
     if (!check.ok || !check.payload) return;
 
+    // Cancel any previous in-flight prediction/explanation request cleanly
+    activeAbortRef.current?.abort();
+    const controller = new AbortController();
+    activeAbortRef.current = controller;
+    lastSubmittedRef.current = check.payload;
+
     const reqId = ++requestCounterRef.current;
     setIsPredicting(true);
     setIsExplaining(true);
@@ -211,12 +219,12 @@ export function App() {
     document.getElementById("estimator")?.scrollIntoView({ behavior: "smooth", block: "start" });
 
     const [predRes, expRes] = await Promise.allSettled([
-      estateApi.predict(check.payload, intervalLevel),
-      estateApi.explain(check.payload),
+      estateApi.predict(check.payload, intervalLevel, { signal: controller.signal }),
+      estateApi.explain(check.payload, { signal: controller.signal }),
     ]);
 
-    // Ignore stale responses if another request started in the meantime
-    if (reqId !== requestCounterRef.current) return;
+    // Ignore cancelled or stale responses
+    if (reqId !== requestCounterRef.current || controller.signal.aborted) return;
 
     if (predRes.status === "fulfilled") {
       setPrediction(predRes.value);
@@ -245,6 +253,25 @@ export function App() {
 
     setIsPredicting(false);
     setIsExplaining(false);
+  };
+
+  /** Retry ONLY the SHAP explanation without clearing a valid prediction or resetting the form. */
+  const handleRetryExplain = async () => {
+    const payload = lastSubmittedRef.current;
+    if (!payload || isExplaining) return;
+    const reqId = requestCounterRef.current;
+    setIsExplaining(true);
+    setExplanationError(null);
+    try {
+      const exp = await estateApi.explain(payload);
+      if (reqId !== requestCounterRef.current) return;
+      setExplanation(exp);
+    } catch (err) {
+      if (reqId !== requestCounterRef.current) return;
+      setExplanationError(err instanceof Error ? err.message : "Explanation temporarily unavailable.");
+    } finally {
+      if (reqId === requestCounterRef.current) setIsExplaining(false);
+    }
   };
 
   const handleSelectSection = (id: string) => {
@@ -334,6 +361,7 @@ export function App() {
               isExplaining={isExplaining}
               activeIntervalLevel={intervalLevel}
               onSelectIntervalLevel={setIntervalLevel}
+              onRetryExplain={handleRetryExplain}
             />
           </div>
 

@@ -76,6 +76,26 @@ class TestEstateIQAPI(unittest.TestCase):
                 self.assertEqual(c.post("/explain", json=SAMPLE_PUNE).status_code, 200)
                 self.assertEqual(spy.call_count, 1, "routes must reuse initialized bundle without reloading")
 
+    def test_shap_failure_does_not_break_health_or_predict(self):
+        with patch("backend.app.services.model_loader.shap.TreeExplainer", side_effect=RuntimeError("SHAP init failed")):
+            shap_down_app = create_app()
+            with TestClient(shap_down_app) as c:
+                h = c.get("/health")
+                self.assertEqual(h.status_code, 200)
+                d = h.json()
+                self.assertTrue(d["model_ready"])
+                self.assertTrue(d["conformal_ready"])
+                self.assertTrue(d["full_prediction_service_ready"])
+                self.assertFalse(d["explanation_ready"])
+
+                p = c.post("/predict", json={"property": SAMPLE_PUNE, "interval_level": 90})
+                self.assertEqual(p.status_code, 200)
+                self.assertGreater(p.json()["estimated_price_inr"], 0)
+
+                e = c.post("/explain", json=SAMPLE_PUNE)
+                self.assertEqual(e.status_code, 500)
+                self.assertEqual(e.json()["error"], "explanation_failed")
+
     def test_missing_artifact_health_and_503(self):
         bad_cfg = Settings(
             conformal_model_path=ROOT / "models" / "does_not_exist.joblib",

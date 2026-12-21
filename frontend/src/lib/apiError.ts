@@ -4,6 +4,7 @@ export type ApiErrorCategory =
   | "NOT_CONFIGURED"
   | "NETWORK_ERROR"
   | "TIMEOUT"
+  | "CANCELLED"
   | "HTTP_400"
   | "HTTP_422"
   | "HTTP_429"

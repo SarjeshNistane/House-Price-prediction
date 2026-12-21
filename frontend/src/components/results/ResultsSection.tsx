@@ -14,6 +14,7 @@ interface ResultsSectionProps {
   isExplaining: boolean;
   activeIntervalLevel: IntervalLevel;
   onSelectIntervalLevel: (lvl: IntervalLevel) => void;
+  onRetryExplain?: () => void;
 }
 
 export function ResultsSection({
@@ -25,6 +26,7 @@ export function ResultsSection({
   isExplaining,
   activeIntervalLevel,
   onSelectIntervalLevel,
+  onRetryExplain,
 }: ResultsSectionProps) {
   if (!isPredicting && !prediction && !predictionError) {
     return (
@@ -138,10 +140,21 @@ export function ResultsSection({
       ) : explanationError ? (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface-cream)] p-4 text-[13px] text-[var(--ink-secondary)]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface-cream)] p-4 text-[13px] text-[var(--ink-secondary)]"
         >
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--semantic-warn)]" aria-hidden="true" />
-          <span>Prediction explanation is temporarily unavailable. The price estimate and conformal interval above remain valid.</span>
+          <div className="flex items-start gap-2.5">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--semantic-warn)]" aria-hidden="true" />
+            <span>Prediction explanation is temporarily unavailable. The price estimate and conformal interval above remain valid.</span>
+          </div>
+          {onRetryExplain && (
+            <button
+              type="button"
+              onClick={onRetryExplain}
+              className="rounded-full border border-[var(--border-subtle)] bg-white px-3.5 py-1 text-[12px] font-semibold text-[var(--ink-primary)] hover:bg-[var(--surface-pill)] cursor-pointer"
+            >
+              Retry Explanation
+            </button>
+          )}
         </div>
       ) : null}
     </motion.section>
