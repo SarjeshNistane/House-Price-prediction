@@ -62,32 +62,28 @@ const PANELS = [
   },
 ];
 
-export function MethodologyGrid({ metadata }: MethodologyGridProps) {
+export function MethodologyGrid({ metadata: _metadata }: MethodologyGridProps) {
   return (
     <section
       id="methodology"
       className="glass-band-light scroll-mt-[84px] relative overflow-hidden px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
     >
       <div className="mx-auto w-full max-w-[1440px]">
-      {/* Subtle watermark heading (AMBER HOUSE SPECIFICATION motif) */}
+      {/* Subtle watermark heading */}
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none font-display text-[clamp(2.8rem,8.5vw,7.2rem)] font-bold leading-none tracking-[-0.03em] text-[var(--watermark-light)]"
+        className="pointer-events-none select-none font-display text-[clamp(2.8rem,8.5vw,7.2rem)] font-bold leading-none tracking-[-0.03em] text-white/15"
       >
         SPECIFICATION
       </div>
 
       <div className="relative z-10 -mt-3 sm:-mt-5 flex flex-wrap items-end justify-between gap-4 pb-7">
         <div>
-          <h2 className="font-display text-[clamp(1.9rem,3.1vw,2.6rem)] font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
+          <h2 className="font-display text-[clamp(1.9rem,3.1vw,2.6rem)] font-semibold tracking-[-0.02em] text-white drop-shadow-sm">
             Every detail, carefully validated
           </h2>
-          <p className="mt-1.5 max-w-2xl text-[14.5px] leading-relaxed text-[var(--ink-secondary)]">
-            Six methodological pillars behind EstateIQ{" "}
-            <span className="font-medium text-[var(--ink-primary)]">
-              ({metadata?.model_version ?? "v1.0.0-conformal"})
-            </span>
-            . Architectural images below are decorative only.
+          <p className="mt-1.5 max-w-2xl text-[14.5px] leading-relaxed text-[#f4f1ec]/85">
+            Six methodological pillars behind EstateIQ. Architectural images below are decorative only.
           </p>
         </div>
       </div>
@@ -141,7 +137,7 @@ function TaupeCard({
   panel: { num: string; title: string; body: string; stat: string };
 }) {
   return (
-    <article className="flex h-full flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-taupe)] p-6">
+    <article className="glass-card flex h-full flex-col justify-between rounded-xl p-6">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-condensed text-[18px] font-semibold tracking-[0.06em] text-[var(--ink-muted)]">

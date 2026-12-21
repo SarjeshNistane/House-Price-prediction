@@ -49,20 +49,20 @@ export function MarketExplorer({
       className="glass-band-light scroll-mt-[84px] px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
     >
       <div className="mx-auto w-full max-w-[1440px]">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/20 pb-5">
         <div>
-          <span className="text-[12px] font-medium uppercase tracking-[0.09em] text-[var(--ink-muted)]">
+          <span className="text-[12px] font-medium uppercase tracking-[0.09em] text-[var(--accent-peach)]">
             Supported-City Dataset Explorer
           </span>
-          <h2 className="mt-1 font-display text-[clamp(1.9rem,3.2vw,2.75rem)] font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
+          <h2 className="mt-1 font-display text-[clamp(1.9rem,3.2vw,2.75rem)] font-semibold tracking-[-0.025em] text-white drop-shadow-sm">
             Historical Listing Distribution
           </h2>
-          <p className="mt-1.5 max-w-3xl text-[14.5px] leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-1.5 max-w-3xl text-[14.5px] leading-relaxed text-[#f4f1ec]/85">
             {market?.label ??
               "Summary of eligible historical scraped residential flat listings (NOT current 2026 market prices or official valuations)."}
           </p>
         </div>
-        <span className="rounded-full border border-[var(--border-subtle)] bg-white px-4 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)]">
+        <span className="rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-[12px] font-medium text-white backdrop-blur-md">
           Source: GET /market/summary
         </span>
       </div>
@@ -169,7 +169,7 @@ export function MarketExplorer({
 
           {/* Comparative Recharts Visualizations */}
           <div className="mt-6 grid gap-5 lg:grid-cols-2">
-            <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-5 sm:p-6">
+            <div className="glass-card rounded-[var(--radius-card)] p-5 sm:p-6">
               <h3 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
                 Median Asking Price by City (Lac INR)
               </h3>
@@ -196,7 +196,7 @@ export function MarketExplorer({
               </div>
             </div>
 
-            <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-white p-5 sm:p-6">
+            <div className="glass-card rounded-[var(--radius-card)] p-5 sm:p-6">
               <h3 className="font-display text-[17px] font-semibold text-[var(--ink-primary)]">
                 Median EDA Price per sq.ft. by City (INR)
               </h3>
@@ -226,7 +226,7 @@ export function MarketExplorer({
 
           {/* Coverage warnings list */}
           {market?.coverage_warnings && market.coverage_warnings.length > 0 && (
-            <div className="mt-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-taupe)]/60 px-4 py-3 text-[12px] text-[var(--ink-secondary)]">
+            <div className="glass-card mt-5 rounded-xl px-5 py-3.5 text-[12.5px] text-[var(--ink-secondary)]">
               <div className="font-semibold text-[var(--ink-primary)]">Data Coverage Disclosures</div>
               <ul className="mt-1 list-disc pl-4 space-y-0.5">
                 {market.coverage_warnings.map((w, i) => (

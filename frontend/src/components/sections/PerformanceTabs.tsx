@@ -46,20 +46,20 @@ export function PerformanceTabs({
       className="glass-band-white scroll-mt-[84px] px-5 py-12 sm:px-8 lg:px-10 lg:py-16"
     >
       <div className="mx-auto w-full max-w-[1440px]">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/20 pb-5">
         <div>
-          <span className="text-[12px] font-medium uppercase tracking-[0.09em] text-[var(--ink-muted)]">
+          <span className="text-[12px] font-medium uppercase tracking-[0.09em] text-[var(--accent-peach)]">
             Verified Evaluation &amp; Validation
           </span>
-          <h2 className="mt-1 font-display text-[clamp(1.9rem,3.2vw,2.75rem)] font-semibold tracking-[-0.025em] text-[var(--ink-primary)]">
+          <h2 className="mt-1 font-display text-[clamp(1.9rem,3.2vw,2.75rem)] font-semibold tracking-[-0.025em] text-white drop-shadow-sm">
             Model Performance Dashboard
           </h2>
-          <p className="mt-1.5 max-w-3xl text-[14.5px] leading-relaxed text-[var(--ink-secondary)]">
+          <p className="mt-1.5 max-w-3xl text-[14.5px] leading-relaxed text-[#f4f1ec]/85">
             {performance?.note ??
-              "Development CV results, independent test metrics (Task 05 v1.0.0), and split-conformal coverage (Task 06 v1.0.0-conformal) are kept strictly distinct."}
+              "Results from unseen test homes, range reliability checks, and model comparisons."}
           </p>
         </div>
-        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-cream)] px-4 py-1.5 text-[12px] font-medium text-[var(--ink-secondary)]">
+        <span className="rounded-full border border-white/30 bg-white/15 px-4 py-1.5 text-[12px] font-medium text-white backdrop-blur-md">
           Source: GET /models/performance
         </span>
       </div>
@@ -92,7 +92,7 @@ export function PerformanceTabs({
       </div>
 
       {/* Content */}
-      <div className="mt-7">
+      <div className="glass-card mt-7 rounded-[var(--radius-card)] p-5 sm:p-7">
         {apiOffline || !performance ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-cream)] p-6 text-[13.5px] text-[var(--ink-secondary)]">
             <span>

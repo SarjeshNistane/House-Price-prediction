@@ -64,8 +64,8 @@ export function SplitMetricStrip({ performance, apiOffline }: SplitMetricStripPr
         </p>
       </div>
 
-      {/* Right frosted light 3-column condensed-numeral KPI strip */}
-      <div className="glass-band-white flex flex-col justify-between px-6 py-8 sm:px-9 lg:px-12">
+      {/* Right frosted glass 3-column condensed-numeral KPI strip */}
+      <div className="glass-card flex flex-col justify-between rounded-none border-y-0 border-r-0 px-6 py-8 sm:px-9 lg:px-12">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-medium uppercase tracking-[0.07em] text-[var(--ink-muted)]">
           <span>Tested on Unseen Historical Homes</span>
           <span className="rounded-full bg-white/75 px-3 py-1 text-[11.5px] font-semibold text-[var(--ink-secondary)]">
