@@ -331,7 +331,7 @@ export function App() {
       {/* Continuous full-page architectural background behind all frosted glass sections */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#14110d]"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#14110d]"
       >
         <img
           src={assetUrl("images/hero-residence.jpg")}

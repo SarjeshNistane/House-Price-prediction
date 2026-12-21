@@ -5,6 +5,7 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  LabelList,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -135,56 +136,67 @@ function IndependentTestTab({ performance }: { performance: PerformanceResponse 
   const cities = performance.independent_test_by_city;
   const ci = overall.ci95;
 
-  const wapeData = cities.map((c) => ({
-    city: c.city,
-    wape: Number(c.wape_pct.toFixed(2)),
-    r2: Number(c.r2_log.toFixed(3)),
-    n: c.n_obs,
-  }));
+  const wapeData = [...cities]
+    .sort((a, b) => a.wape_pct - b.wape_pct)
+    .map((c) => ({
+      city: c.city,
+      wape: Number(c.wape_pct.toFixed(1)),
+      wapeLabel: `${c.wape_pct.toFixed(1)}%`,
+      n: c.n_obs,
+    }));
+
+  const r2Data = [...cities]
+    .sort((a, b) => b.r2_log - a.r2_log)
+    .map((c) => ({
+      city: c.city,
+      r2: Number(c.r2_log.toFixed(2)),
+      r2Label: c.city === "Nagpur" ? `${c.r2_log.toFixed(2)} (low data)` : c.r2_log.toFixed(2),
+      n: c.n_obs,
+    }));
 
   return (
     <div className="space-y-6">
       {/* Overall KPI Strip */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <KpiCard
-          label="Test R² (log1p)"
-          value={overall.r2_log != null ? overall.r2_log.toFixed(4) : "—"}
-          sub={`n = ${formatNumber(overall.n_obs)} untouched test`}
+          label="Accuracy Score (R²)"
+          value={overall.r2_log != null ? overall.r2_log.toFixed(3) : "—"}
+          sub={`Tested on ${formatNumber(overall.n_obs)} unseen homes`}
         />
         <KpiCard
-          label="Test RMSE (log1p)"
-          value={overall.rmse_log != null ? overall.rmse_log.toFixed(4) : "—"}
+          label="Log Error (RMSE)"
+          value={overall.rmse_log != null ? overall.rmse_log.toFixed(3) : "—"}
           sub={
             ci?.rmse_log_ci95
-              ? `95% CI [${ci.rmse_log_ci95[0].toFixed(3)}, ${ci.rmse_log_ci95[1].toFixed(3)}]`
-              : "Group bootstrap"
+              ? `95% CI [${ci.rmse_log_ci95[0].toFixed(2)}, ${ci.rmse_log_ci95[1].toFixed(2)}]`
+              : "Unseen test range"
           }
         />
         <KpiCard
-          label="Test WAPE"
-          value={overall.wape_pct != null ? `${overall.wape_pct.toFixed(2)}%` : "—"}
+          label="Avg. Price Error"
+          value={overall.wape_pct != null ? `${overall.wape_pct.toFixed(1)}%` : "—"}
           sub={
             ci?.wape_pct_ci95
-              ? `95% CI [${ci.wape_pct_ci95[0].toFixed(2)}%, ${ci.wape_pct_ci95[1].toFixed(2)}%]`
-              : "INR relative"
+              ? `95% CI [${ci.wape_pct_ci95[0].toFixed(1)}%, ${ci.wape_pct_ci95[1].toFixed(1)}%]`
+              : "Lower is better"
           }
         />
         <KpiCard
-          label="Test MAE / MedAE"
+          label="Typical ₹ Error"
           value={formatINR(overall.mae_inr)}
-          sub={`MedAE: ${formatINR(overall.medae_inr)}`}
+          sub={`Median diff: ${formatINR(overall.medae_inr)}`}
         />
         <KpiCard
-          label="Within ±20% Rel. Err."
+          label="Within ±20% of Actual"
           value={
             overall.pct_within_20pct_rel_err != null
-              ? `${overall.pct_within_20pct_rel_err.toFixed(2)}%`
+              ? `${overall.pct_within_20pct_rel_err.toFixed(1)}%`
               : "—"
           }
           sub={
             ci?.pct_within_20pct_rel_err_ci95
               ? `95% CI [${ci.pct_within_20pct_rel_err_ci95[0].toFixed(1)}%, ${ci.pct_within_20pct_rel_err_ci95[1].toFixed(1)}%]`
-              : "Not classification acc."
+              : "Share of close estimates"
           }
         />
       </div>
@@ -193,64 +205,102 @@ function IndependentTestTab({ performance }: { performance: PerformanceResponse 
       <div className="flex items-start gap-2.5 rounded-xl border border-[var(--semantic-warn)]/45 bg-[#FDF4EA] px-4 py-3 text-[12.5px] text-[#743F0E]">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--semantic-warn)]" aria-hidden="true" />
         <span>
-          <strong>Nagpur limited test sample (n = 63):</strong> Nagpur achieves test{" "}
-          <strong>R² = 0.1757</strong> with a wide WAPE 95% CI ([22.72%, 38.62%]). Mumbai (n = 183) has the highest
-          log-error dispersion (RMSE_log = 0.4522). Pooled overall metrics must not be read as equal reliability across cities.
+          <strong>Nagpur limited test data (63 homes):</strong> Nagpur accuracy is{" "}
+          <strong>R² = 0.176</strong> with a wide error range (22.7%–38.6%). Mumbai (183 homes) has the widest price
+          spread. Overall scores do not mean equal reliability in every city.
         </span>
       </div>
 
-      {/* Charts */}
+      {/* Ranked Horizontal Charts with Direct Value Labels */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface-cream)]/45 p-5">
-          <h3 className="font-display text-[16px] font-semibold text-[var(--ink-primary)]">
-            Independent Test WAPE (%) by City
+        <div className="rounded-[var(--radius-card)] border border-white/60 bg-white/65 p-5 sm:p-6">
+          <h3 className="font-display text-[18px] font-semibold text-[var(--ink-primary)]">
+            Average Error by City (Lower = Better)
           </h3>
-          <p className="mt-0.5 text-[11.5px] text-[var(--ink-muted)]">Lower is better · actual holdout results</p>
-          <div className="mt-4 h-[230px] w-full">
+          <p className="mt-0.5 text-[12.5px] text-[var(--ink-secondary)]">
+            Dashed line marks the overall average ({overall.wape_pct?.toFixed(1) ?? "27.5"}%).
+          </p>
+          <div className="mt-4 h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={wapeData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8E2D9" vertical={false} />
-                <XAxis dataKey="city" tick={{ fontSize: 12, fill: "#191714" }} />
-                <YAxis tick={{ fontSize: 11, fill: "#625B52" }} tickFormatter={(v: number) => `${v}%`} />
-                <Tooltip
-                  formatter={(v: number) => [`${v.toFixed(2)}%`, "Test WAPE"]}
-                  contentStyle={{ backgroundColor: "#FFF", borderColor: "#DFD8CE", borderRadius: 12, fontSize: 12 }}
+              <BarChart data={wapeData} layout="vertical" margin={{ top: 6, right: 62, left: 6, bottom: 6 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(25,23,20,0.08)" horizontal={false} />
+                <XAxis
+                  type="number"
+                  domain={[0, 40]}
+                  tick={{ fontSize: 11, fill: "#625B52" }}
+                  tickFormatter={(v: number) => `${v}%`}
+                  axisLine={false}
+                  tickLine={false}
                 />
-                <Bar dataKey="wape" radius={[6, 6, 0, 0]} barSize={44}>
+                <YAxis
+                  type="category"
+                  dataKey="city"
+                  width={82}
+                  tick={{ fontSize: 13, fontWeight: 600, fill: "#191714" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                {overall.wape_pct != null && (
+                  <ReferenceLine x={overall.wape_pct} stroke="#191714" strokeDasharray="4 4" strokeWidth={1.2} />
+                )}
+                <Tooltip
+                  cursor={{ fill: "rgba(229,169,126,0.12)" }}
+                  formatter={(v: number, _n, props) => [`${v.toFixed(1)}% (n = ${props.payload.n})`, "Avg. Price Error"]}
+                  contentStyle={{ backgroundColor: "rgba(255,252,247,0.95)", borderColor: "#DFD8CE", borderRadius: 12, fontSize: 12.5 }}
+                />
+                <Bar dataKey="wape" radius={[0, 10, 10, 0]} barSize={30}>
                   {wapeData.map((d) => (
                     <Cell
                       key={d.city}
                       fill={d.city === "Nagpur" ? "#B76B1E" : d.city === "Pune" ? "#2F6F55" : d.city === "Mumbai" ? "#C9844E" : "#191714"}
                     />
                   ))}
+                  <LabelList dataKey="wapeLabel" position="right" style={{ fill: "#191714", fontSize: 12.5, fontWeight: 600 }} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-[var(--radius-card)] border border-[var(--border-subtle)] bg-[var(--surface-cream)]/45 p-5">
-          <h3 className="font-display text-[16px] font-semibold text-[var(--ink-primary)]">
-            Independent Test R² (log1p) by City
+        <div className="rounded-[var(--radius-card)] border border-white/60 bg-white/65 p-5 sm:p-6">
+          <h3 className="font-display text-[18px] font-semibold text-[var(--ink-primary)]">
+            Accuracy Score by City (Higher = Better)
           </h3>
-          <p className="mt-0.5 text-[11.5px] text-[var(--ink-muted)]">Higher is better · Nagpur R² reflects narrow sample variance</p>
-          <div className="mt-4 h-[230px] w-full">
+          <p className="mt-0.5 text-[12.5px] text-[var(--ink-secondary)]">
+            Scale from 0 to 1 — Pune &amp; Bangalore perform strongest on unseen homes.
+          </p>
+          <div className="mt-4 h-[240px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={wapeData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8E2D9" vertical={false} />
-                <XAxis dataKey="city" tick={{ fontSize: 12, fill: "#191714" }} />
-                <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: "#625B52" }} />
-                <Tooltip
-                  formatter={(v: number) => [v.toFixed(4), "Test R² (log1p)"]}
-                  contentStyle={{ backgroundColor: "#FFF", borderColor: "#DFD8CE", borderRadius: 12, fontSize: 12 }}
+              <BarChart data={r2Data} layout="vertical" margin={{ top: 6, right: 98, left: 6, bottom: 6 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(25,23,20,0.08)" horizontal={false} />
+                <XAxis
+                  type="number"
+                  domain={[0, 1]}
+                  tick={{ fontSize: 11, fill: "#625B52" }}
+                  axisLine={false}
+                  tickLine={false}
                 />
-                <Bar dataKey="r2" radius={[6, 6, 0, 0]} barSize={44}>
-                  {wapeData.map((d) => (
+                <YAxis
+                  type="category"
+                  dataKey="city"
+                  width={82}
+                  tick={{ fontSize: 13, fontWeight: 600, fill: "#191714" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <Tooltip
+                  cursor={{ fill: "rgba(229,169,126,0.12)" }}
+                  formatter={(v: number, _n, props) => [`${v.toFixed(2)} (n = ${props.payload.n})`, "Accuracy Score (R²)"]}
+                  contentStyle={{ backgroundColor: "rgba(255,252,247,0.95)", borderColor: "#DFD8CE", borderRadius: 12, fontSize: 12.5 }}
+                />
+                <Bar dataKey="r2" radius={[0, 10, 10, 0]} barSize={30}>
+                  {r2Data.map((d) => (
                     <Cell
                       key={d.city}
                       fill={d.city === "Nagpur" ? "#B76B1E" : d.city === "Pune" ? "#2F6F55" : d.city === "Mumbai" ? "#C9844E" : "#191714"}
                     />
                   ))}
+                  <LabelList dataKey="r2Label" position="right" style={{ fill: "#191714", fontSize: 12, fontWeight: 600 }} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -264,12 +314,12 @@ function IndependentTestTab({ performance }: { performance: PerformanceResponse 
           <thead className="bg-[var(--surface-cream)] text-[11px] uppercase tracking-[0.05em] text-[var(--ink-secondary)]">
             <tr>
               <th className="px-4 py-3 font-semibold">City</th>
-              <th className="px-4 py-3 font-semibold text-right">n (Test)</th>
-              <th className="px-4 py-3 font-semibold text-right">R² (log)</th>
-              <th className="px-4 py-3 font-semibold text-right">RMSE (log) [95% CI]</th>
-              <th className="px-4 py-3 font-semibold text-right">MAE / MedAE</th>
-              <th className="px-4 py-3 font-semibold text-right">WAPE [95% CI]</th>
-              <th className="px-4 py-3 font-semibold text-right">±20% Rel. Err.</th>
+              <th className="px-4 py-3 font-semibold text-right">Test Homes</th>
+              <th className="px-4 py-3 font-semibold text-right">Accuracy (R²)</th>
+              <th className="px-4 py-3 font-semibold text-right">Log Error [95% CI]</th>
+              <th className="px-4 py-3 font-semibold text-right">Avg / Median ₹ Diff</th>
+              <th className="px-4 py-3 font-semibold text-right">Avg Error %</th>
+              <th className="px-4 py-3 font-semibold text-right">Within ±20%</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-subtle)] bg-white tabular-nums">
