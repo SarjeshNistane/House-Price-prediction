@@ -4,9 +4,9 @@ Reads data/raw/house_prices.csv strictly read-only.
 Outputs:
   - data/processed/estateiq_cleaned.csv        (all deduplicated target-4 records with flags)
   - data/processed/estateiq_training_ready.csv (leakage-free eligible records for v1 modeling)
-  - cleaning_summary.csv
-  - city_quality_summary.csv
-  - feature_extraction_report.csv
+  - reports/data_quality/cleaning_summary.csv
+  - reports/data_quality/city_quality_summary.csv
+  - reports/data_quality/feature_extraction_report.csv
 """
 
 from __future__ import annotations
@@ -422,7 +422,7 @@ def run_pipeline(raw_path: Path = RAW_PATH, out_dir: Path = PROCESSED_DIR) -> di
         ("near_duplicate_flagged_rows", near_dup_count, "Flagged on (city, title, area_sqft, amount_inr); NOT deleted"),
     ]
     pd.DataFrame(summary_rows, columns=["metric", "count", "notes"]).to_csv(
-        ROOT / "cleaning_summary.csv", index=False
+        ROOT / "reports" / "data_quality" / "cleaning_summary.csv", index=False
     )
 
     city_rows = []
@@ -450,7 +450,7 @@ def run_pipeline(raw_path: Path = RAW_PATH, out_dir: Path = PROCESSED_DIR) -> di
             "median_area_sqft": round(float(elig["area_sqft"].median()), 1) if len(elig) else np.nan,
             "missing_society_pct": round(sub["society_raw"].isna().mean() * 100, 2),
         })
-    pd.DataFrame(city_rows).to_csv(ROOT / "city_quality_summary.csv", index=False)
+    pd.DataFrame(city_rows).to_csv(ROOT / "reports" / "data_quality" / "city_quality_summary.csv", index=False)
 
     feat_rows = []
     for col in cleaned_cols:
@@ -466,7 +466,7 @@ def run_pipeline(raw_path: Path = RAW_PATH, out_dir: Path = PROCESSED_DIR) -> di
             "extraction_success_pct": round(nn / len(cleaned_df) * 100, 2) if len(cleaned_df) else 0.0,
             "nunique": int(s.nunique(dropna=True)),
         })
-    pd.DataFrame(feat_rows).to_csv(ROOT / "feature_extraction_report.csv", index=False)
+    pd.DataFrame(feat_rows).to_csv(ROOT / "reports" / "data_quality" / "feature_extraction_report.csv", index=False)
 
     return {
         "raw_total": raw_total,

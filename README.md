@@ -64,7 +64,7 @@ App: `http://127.0.0.1:5173`
 ```bash
 python -m unittest discover -s tests -v
 python -m unittest backend/tests/test_api.py -v
-node --test frontend/tests/csv_test.mjs
+node --test frontend/tests/
 ```
 
 ---
