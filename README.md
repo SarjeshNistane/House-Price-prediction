@@ -37,21 +37,6 @@
 > [!IMPORTANT]
 > **Honest Disclaimer:** EstateIQ estimates **historical scraped residential flat asking prices** from a dataset without verified listing observation dates (`juhibhojani/house-price`, Kaggle, CDLA-Sharing-1.0). Results do **not** represent verified registered transaction prices or validated current 2026 market prices.
 
-## Table of Contents
-
-1. [System Overview](#system-overview)
-2. [Machine Learning Pipeline (Tasks 01–06)](#machine-learning-pipeline-tasks-0106)
-3. [Model Performance & Uncertainty Quantification](#model-performance--uncertainty-quantification)
-4. [Explainability & Transparent Limitations](#explainability--transparent-limitations)
-5. [API Reference (Task 07)](#api-reference-task-07)
-6. [Frontend Architecture (Task 08)](#frontend-architecture-task-08)
-7. [Repository Structure](#repository-structure)
-8. [Local Quick Start](#local-quick-start)
-9. [Testing & Quality Assurance](#testing--quality-assurance)
-10. [Deployment & Live Backend Setup](#deployment--live-backend-setup)
-11. [Data Attribution & Disclaimer](#data-attribution--disclaimer)
-
----
 
 ## System Overview
 
