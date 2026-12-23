@@ -6,7 +6,7 @@
 *End-to-end machine learning & full-stack real-estate valuation across **Bangalore · Pune · Mumbai · Nagpur***
 
 <p>
-  <a href="https://sarjeshnistane.github.io/estateiq/">
+  <a href="https://sarjeshnistane.github.io/House-Price-prediction/">
     <img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-2563EB?style=flat-square&logo=github" alt="Live Demo" />
   </a>
   <img src="https://img.shields.io/badge/Model-HGB__02_v1.0.0--conformal-0F766E?style=flat-square" alt="Model Version" />
@@ -17,7 +17,7 @@
 </p>
 
 <p>
-  <a href="https://sarjeshnistane.github.io/estateiq/"><strong>Launch Live Demo ↗</strong></a>
+  <a href="https://sarjeshnistane.github.io/House-Price-prediction/"><strong>Launch Live Demo ↗</strong></a>
   &nbsp;·&nbsp;
   <a href="#visual-preview"><strong>Visual Preview</strong></a>
   &nbsp;·&nbsp;
