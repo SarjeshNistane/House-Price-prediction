@@ -51,6 +51,42 @@ EstateIQ separates offline ML research, artifact validation, inference serving, 
 
 ---
 
+## Visual Preview
+
+### 1. Editorial Landing & Quick Estimator
+*City selector, instant asking-price estimator card, and historical median benchmarks.*
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/d5024603-b1c1-4c05-bbec-6285afb3ad21" alt="EstateIQ Landing & Quick Estimator" width="100%" />
+</p>
+
+---
+
+### 2. 16-Feature Estimator & Conformal Interval Output
+*Full 16-feature property configuration with selectable **80% / 90% / 95%** conformal confidence levels and live valuation output.*
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/f3f710e1-4021-41b0-82bd-61a4fa5201ba" alt="16-Feature Estimator & Conformal Output" width="100%" />
+</p>
+
+---
+
+### 3. Unified Pipeline & Editorial Overview
+*End-to-end model flow, independent held-out test metrics (`1,266` homes), and curated architectural gallery.*
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/c8478b56-d3ab-4e8e-8284-9319cab170af" alt="Unified Pipeline & Editorial Overview" width="100%" />
+</p>
+
+---
+
+### 4. Supported-City Market Explorer
+*City-wise median asking prices, ₹/sq.ft. rates, carpet-area share, and transparent sample-size warnings.*
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/118f7495-c6e9-41d0-bcd3-cff026476894" alt="Supported-City Market Explorer" width="100%" />
+</p>
+
 ## Machine Learning Pipeline (Tasks 01–06)
 
 The modeling workflow prioritizes **data hygiene, zero synthetic augmentation, and zero group leakage** over inflated offline metrics:
