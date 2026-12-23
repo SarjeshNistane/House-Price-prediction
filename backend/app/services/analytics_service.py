@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -10,21 +11,35 @@ import pandas as pd
 from backend.app.core.config import DATASET_LIMITATION_NOTICE
 
 
-def _read_csv_records(path: Path) -> list:
-    if not path.exists():
+def _file_mtime(path: Path) -> float:
+    return path.stat().st_mtime if path.exists() else -1.0
+
+
+@lru_cache(maxsize=16)
+def _read_csv_records_cached(path_str: str, mtime: float) -> list:
+    if mtime < 0:
         return []
-    df = pd.read_csv(path)
+    df = pd.read_csv(path_str)
     return df.where(pd.notna(df), None).to_dict(orient="records")
+
+
+@lru_cache(maxsize=8)
+def _read_json_cached(path_str: str, mtime: float) -> dict:
+    if mtime < 0:
+        return {}
+    with open(path_str, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _read_csv_records(path: Path) -> list:
+    return _read_csv_records_cached(str(path), _file_mtime(path))
 
 
 def get_performance_report(reports_dir: Path) -> dict:
     val_dir = reports_dir / "validation"
     unc_dir = reports_dir / "uncertainty"
     test_metrics_path = val_dir / "test_metrics.json"
-    test_metrics = {}
-    if test_metrics_path.exists():
-        with open(test_metrics_path, encoding="utf-8") as f:
-            test_metrics = json.load(f)
+    test_metrics = _read_json_cached(str(test_metrics_path), _file_mtime(test_metrics_path))
 
     return {
         "note": (

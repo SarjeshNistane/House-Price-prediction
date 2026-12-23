@@ -1,9 +1,13 @@
+import { lazy, Suspense } from "react";
 import { motion } from "framer-motion";
 import { AlertCircle, Info } from "lucide-react";
 import type { ExplanationResponse, IntervalLevel, PredictionResponse } from "../../types/api";
 import { PredictionIntervalBand } from "./PredictionIntervalBand";
-import { ShapContributionChart } from "./ShapContributionChart";
 import { WarningPanel } from "./WarningPanel";
+
+const ShapContributionChart = lazy(() =>
+  import("./ShapContributionChart").then((m) => ({ default: m.ShapContributionChart }))
+);
 
 interface ResultsSectionProps {
   prediction: PredictionResponse | null;
@@ -145,7 +149,11 @@ export function ResultsSection({
       {isExplaining ? (
         <div className="h-[360px] animate-pulse rounded-[var(--radius-card)] bg-[var(--surface-cream)]" />
       ) : explanation ? (
-        <ShapContributionChart explanation={explanation} />
+        <Suspense
+          fallback={<div className="h-[360px] animate-pulse rounded-[var(--radius-card)] bg-[var(--surface-cream)]" />}
+        >
+          <ShapContributionChart explanation={explanation} />
+        </Suspense>
       ) : explanationError ? (
         <div
           role="status"

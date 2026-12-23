@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { FreshnessBanner } from "./components/layout/FreshnessBanner";
 import { TopNav } from "./components/layout/TopNav";
 import { HeroSection } from "./components/hero/HeroSection";
@@ -10,12 +10,21 @@ import {
 import { ResultsSection } from "./components/results/ResultsSection";
 import { SplitMetricStrip } from "./components/sections/SplitMetricStrip";
 import { DarkOverviewBand } from "./components/sections/DarkOverviewBand";
-import { MarketExplorer } from "./components/sections/MarketExplorer";
-import { PerformanceTabs } from "./components/sections/PerformanceTabs";
 import { MethodologyGrid } from "./components/sections/MethodologyGrid";
-import { ArchitectureGallery } from "./components/sections/ArchitectureGallery";
 import { Footer } from "./components/layout/Footer";
-import { BatchPredictionModal } from "./components/modals/BatchPredictionModal";
+
+const MarketExplorer = lazy(() =>
+  import("./components/sections/MarketExplorer").then((m) => ({ default: m.MarketExplorer }))
+);
+const PerformanceTabs = lazy(() =>
+  import("./components/sections/PerformanceTabs").then((m) => ({ default: m.PerformanceTabs }))
+);
+const ArchitectureGallery = lazy(() =>
+  import("./components/sections/ArchitectureGallery").then((m) => ({ default: m.ArchitectureGallery }))
+);
+const BatchPredictionModal = lazy(() =>
+  import("./components/modals/BatchPredictionModal").then((m) => ({ default: m.BatchPredictionModal }))
+);
 import { API_CONFIG, estateApi } from "./lib/api";
 import { assetUrl } from "./lib/assets";
 import { validatePropertyFields } from "./lib/validation";
@@ -83,6 +92,7 @@ export function App() {
 
   const requestCounterRef = useRef(0);
   const activeAbortRef = useRef<AbortController | null>(null);
+  const healthInFlightRef = useRef<Promise<HealthResponse> | null>(null);
   const lastSubmittedRef = useRef<PropertyInput | null>(null);
 
   // Scroll-spy: keep the active pill in the sticky TopNav synchronized with visible section
@@ -106,42 +116,30 @@ export function App() {
     return () => observer.disconnect();
   }, []);
 
+  const checkHealthOnce = (signal?: AbortSignal): Promise<HealthResponse> => {
+    if (healthInFlightRef.current) return healthInFlightRef.current;
+    const p = estateApi.health({ signal }).finally(() => {
+      healthInFlightRef.current = null;
+    });
+    healthInFlightRef.current = p;
+    return p;
+  };
+
   useEffect(() => {
     if (!API_CONFIG.isConfigured) {
       setApiOffline(true);
       return;
     }
+    const controller = new AbortController();
     let cancelled = false;
-    async function loadInitial() {
-      // Load each service independently so a single endpoint failure never locks the app
-      const [hRes, mRes, metaRes, perfRes] = await Promise.allSettled([
-        estateApi.health(),
-        estateApi.marketSummary(),
-        estateApi.metadata(),
-        estateApi.performance(),
+
+    async function loadSecondaryData() {
+      const [mRes, metaRes, perfRes] = await Promise.allSettled([
+        estateApi.marketSummary({ signal: controller.signal }),
+        estateApi.metadata({ signal: controller.signal }),
+        estateApi.performance({ signal: controller.signal }),
       ]);
       if (cancelled) return;
-
-      if (hRes.status === "fulfilled") {
-        setHealth(hRes.value);
-        // Distinguish unreachable server from reachable server with unready model
-        setApiOffline(!hRes.value.full_prediction_service_ready);
-      } else {
-        setHealth(null);
-        setApiOffline(true);
-        // Single gentle retry for transient cold-start / network hiccups
-        setTimeout(async () => {
-          if (cancelled) return;
-          try {
-            const hRetry = await estateApi.health();
-            if (cancelled) return;
-            setHealth(hRetry);
-            setApiOffline(!hRetry.full_prediction_service_ready);
-          } catch {
-            // Keep offline state; user can still click Retry in TopNav
-          }
-        }, 2500);
-      }
 
       if (mRes.status === "fulfilled") {
         setMarket(mRes.value);
@@ -168,9 +166,31 @@ export function App() {
         );
       }
     }
+
+    async function loadInitial() {
+      // Wait for /health first (non-blocking — UI already rendered) so cold-start
+      // spin-up never causes analytics endpoints to fail prematurely.
+      try {
+        const h = await checkHealthOnce(controller.signal);
+        if (cancelled) return;
+        setHealth(h);
+        setApiOffline(!h.full_prediction_service_ready);
+        await loadSecondaryData();
+      } catch {
+        if (cancelled) return;
+        setHealth(null);
+        setApiOffline(true);
+        const msg = "Backend is currently waking up or unreachable. Click Retry once ready.";
+        setMarketError(msg);
+        setMetadataError(msg);
+        setPerfError(msg);
+      }
+    }
+
     loadInitial();
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, []);
 
@@ -178,9 +198,19 @@ export function App() {
     if (!API_CONFIG.isConfigured || healthRetrying) return;
     setHealthRetrying(true);
     try {
-      const h = await estateApi.health();
+      const h = await checkHealthOnce();
       setHealth(h);
       setApiOffline(!h.full_prediction_service_ready);
+      if (h.full_prediction_service_ready && (!metadata || !market || !performance)) {
+        const [mRes, metaRes, perfRes] = await Promise.allSettled([
+          !market ? estateApi.marketSummary() : Promise.resolve(market),
+          !metadata ? estateApi.metadata() : Promise.resolve(metadata),
+          !performance ? estateApi.performance() : Promise.resolve(performance),
+        ]);
+        if (mRes.status === "fulfilled") { setMarket(mRes.value); setMarketError(null); }
+        if (metaRes.status === "fulfilled") { setMetadata(metaRes.value); setMetadataError(null); }
+        if (perfRes.status === "fulfilled") { setPerformance(perfRes.value); setPerfError(null); }
+      }
     } catch {
       setHealth(null);
       setApiOffline(true);
@@ -444,28 +474,40 @@ export function App() {
           <DarkOverviewBand metadata={metadata} performance={performance} />
 
           {/* STAGE 08.2.5: Supported-City Historical Market Explorer */}
-          <MarketExplorer
-            market={market}
-            apiOffline={apiOffline}
-            isRetrying={marketRetrying}
-            errorMessage={marketError}
-            onRetry={API_CONFIG.isConfigured ? handleRetryMarket : undefined}
-          />
+          <Suspense
+            fallback={<div className="mx-auto my-8 h-[320px] max-w-[1440px] animate-pulse rounded-[var(--radius-card)] bg-[var(--surface-cream)]" />}
+          >
+            <MarketExplorer
+              market={market}
+              apiOffline={apiOffline}
+              isRetrying={marketRetrying}
+              errorMessage={marketError}
+              onRetry={API_CONFIG.isConfigured ? handleRetryMarket : undefined}
+            />
+          </Suspense>
 
           {/* STAGE 08.2.6: Model Performance Dashboard */}
-          <PerformanceTabs
-            performance={performance}
-            apiOffline={apiOffline}
-            isRetrying={perfRetrying}
-            errorMessage={perfError}
-            onRetry={API_CONFIG.isConfigured ? handleRetryPerformance : undefined}
-          />
+          <Suspense
+            fallback={<div className="mx-auto my-8 h-[380px] max-w-[1440px] animate-pulse rounded-[var(--radius-card)] bg-[var(--surface-cream)]" />}
+          >
+            <PerformanceTabs
+              performance={performance}
+              apiOffline={apiOffline}
+              isRetrying={perfRetrying}
+              errorMessage={perfError}
+              onRetry={API_CONFIG.isConfigured ? handleRetryPerformance : undefined}
+            />
+          </Suspense>
 
           {/* STAGE 08.2.7: Methodology Specification Grid */}
           <MethodologyGrid metadata={metadata} />
 
           {/* STAGE 08.2.7: Decorative Architectural Gallery */}
-          <ArchitectureGallery />
+          <Suspense
+            fallback={<div className="mx-auto my-8 h-[320px] max-w-[1440px] animate-pulse rounded-[var(--radius-card)] bg-[var(--surface-cream)]" />}
+          >
+            <ArchitectureGallery />
+          </Suspense>
         </main>
 
         {/* STAGE 08.2.7: Espresso-Charcoal Editorial Footer */}
@@ -473,11 +515,15 @@ export function App() {
       </div>
 
       {/* STAGE 08.2.8: Functional Batch CSV Estimator Modal */}
-      <BatchPredictionModal
-        open={batchOpen}
-        onClose={() => setBatchOpen(false)}
-        apiOffline={apiOffline}
-      />
+      {batchOpen && (
+        <Suspense fallback={null}>
+          <BatchPredictionModal
+            open={batchOpen}
+            onClose={() => setBatchOpen(false)}
+            apiOffline={apiOffline}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
